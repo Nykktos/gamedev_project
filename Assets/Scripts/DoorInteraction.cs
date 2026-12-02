@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public class DoorInteraction : MonoBehaviour
 {
     public float openAngle = -90f;
-    private float openSpeed = 2f;
+    public float openSpeed = 3.5f;
     public bool isOpen = false;
 
     public Transform player;
