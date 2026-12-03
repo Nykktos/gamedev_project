@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d98fb97cbc047484ebb36114185f6f06, type: 3}
+  m_Name: Key
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Key
+  icon: {fileID: -7511967566865430983, guid: 9bb3592c5054a1c47b360fb0fd212089, type: 3}
+  itemPrefab: {fileID: 0}
+  handItemPrefab: {fileID: 0}
