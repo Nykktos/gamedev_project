@@ -913,7 +913,13 @@ PlayerSettings:
   XboxOneXTitleMemory: 8
   XboxOneOverrideIdentityName: 
   XboxOneOverrideIdentityPublisher: 
-  cloudServicesEnabled: {}
+  cloudServicesEnabled:
+    Build: 0
+    Game Performance: 0
+    Legacy Analytics: 0
+    Purchasing: 0
+    UDP: 0
+    Unity Ads: 0
   luminIcon:
     m_Name: 
     m_ModelFolderPath: 
@@ -936,11 +942,11 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: b9a96cd6-e07d-409d-afe2-e1cdfc2eb14d
+  cloudProjectId: 2337d9af-8d7d-4a2b-8b9d-7a9da40de557
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: STIHorror
-  organizationId: ntuss
+  organizationId: mendiola251051mswh5dyn
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

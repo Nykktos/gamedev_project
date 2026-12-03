@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: BedroomKey
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Bedroom Key
-  icon: {fileID: -6545417329577693711, guid: 9b5226e6984eb484aa9b1cf461d552dd, type: 3}
-  itemPrefab: {fileID: 3367930903892625913, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
-  handItemPrefab: {fileID: 0}
+  icon: {fileID: 3249793897093742380, guid: c61ffd135c3d0d844adc15c5bb3e9051, type: 3}
+  itemPrefab: {fileID: 5724287273542513346, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
+  handItemPrefab: {fileID: 1063944780460693944, guid: c09cdce44e553cb4c8c37cc92928766d, type: 3}
