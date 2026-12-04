@@ -5,28 +5,35 @@ using UnityEngine.UI;
 
 public class Inventory : MonoBehaviour
 {
-    [SerializeField] private Camera playerCamera;
     public GameObject hotbarObj;
     private List<Slot> hotbarSlots = new List<Slot>();
-
-    public float pickupRange = 3f;
-    public Material highlightedMaterial;
-
-    private Material[] originalMaterials;
-    private Renderer lookedAtRenderer;
-    private Item lookedAtItem;
+   
     private int equippedItemHotbarIndex = -1; //0-6
     public float normalOpacity = 0.58f;
     public Transform hand;
     private GameObject currentHandItem;
+    public ItemSO EquippedItem
+    {
+        get
+        {
+            if (equippedItemHotbarIndex == -1)
+                return null;
+
+            Slot slot = hotbarSlots[equippedItemHotbarIndex];
+
+            if (!slot.HasItem())
+                return null;
+
+            return slot.GetItem();
+        }
+    }
+
     private void Awake()
     {
         hotbarSlots.AddRange(hotbarObj.GetComponentsInChildren<Slot>());
     }
     void Update()
     {
-        DetectLookedAtItem();
-        Pickup();
         HandleHotbarSelection();
     }
 
@@ -43,71 +50,6 @@ public class Inventory : MonoBehaviour
         }
 
         Debug.Log("Inventory is full!");
-    }
-
-    public void Pickup()
-    {
-        if (lookedAtItem != null && Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            Item item = lookedAtItem;
-
-            if (lookedAtRenderer != null)
-            {
-                lookedAtRenderer.sharedMaterials = originalMaterials;
-            }
-
-            lookedAtItem = null;
-            lookedAtRenderer = null;
-            originalMaterials = null;
-
-            AddItem(item.item);
-            Destroy(item.gameObject);
-        }
-    }
-
-    private void DetectLookedAtItem()
-    {
-        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-
-        Item newItem = null;
-
-        if (Physics.Raycast(ray, out RaycastHit hit, pickupRange))
-        {
-            newItem = hit.collider.GetComponent<Item>();
-        }
-
-        if (newItem == lookedAtItem)
-            return;
-
-        // Restore previous item.
-        if (lookedAtRenderer != null)
-        {
-            lookedAtRenderer.sharedMaterials = originalMaterials;
-        }
-
-        lookedAtItem = newItem;
-        lookedAtRenderer = null;
-        originalMaterials = null;
-
-        // Highlight new item.
-        if (lookedAtItem != null)
-        {
-            lookedAtRenderer = lookedAtItem.GetComponent<Renderer>();
-
-            if (lookedAtRenderer != null)
-            {
-                originalMaterials = lookedAtRenderer.sharedMaterials;
-
-                Material[] highlightedMaterials = new Material[originalMaterials.Length];
-
-                for (int i = 0; i < highlightedMaterials.Length; i++)
-                {
-                    highlightedMaterials[i] = highlightedMaterial;
-                }
-
-                lookedAtRenderer.sharedMaterials = highlightedMaterials;
-            }
-        }
     }
 
     private void UpdateHotbarOpacity()
@@ -170,6 +112,20 @@ public class Inventory : MonoBehaviour
 
         currentHandItem = Instantiate(item.handItemPrefab, hand);
         currentHandItem.transform.localPosition = Vector3.zero;
+    }
+
+    public void ConsumeEquippedItem()
+    {
+        if (equippedItemHotbarIndex == -1) return;
+
+        Slot slot = hotbarSlots[equippedItemHotbarIndex];
+        if (!slot.HasItem()) return;
+
+        slot.ClearSlot();                 // empties heldItem and hides icon/name
+        equippedItemHotbarIndex = -1;     // unequip (see note below)
+
+        UpdateHotbarOpacity();            // remove the highlight
+        EquipHandItem();                  // destroys the key in the player's hand
     }
 
 }

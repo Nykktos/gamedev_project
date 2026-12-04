@@ -3,18 +3,19 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class DoubleDoorInteraction : MonoBehaviour
+public class DoubleDoorInteraction : MonoBehaviour, IInteractable
 {
     public Transform leftDoor;
     public Transform rightDoor;
-
-    public Transform player;
-    public float interactionDistance = 2f;
 
     public float openAngle = 90f;
     public float openSpeed = 2f;
 
     public bool isOpen = false;
+
+    [Header("Lock Settings")]
+    public Inventory inventory;
+    public LockedDoor lockedDoor;
 
     private Quaternion leftClosedRotation;
     private Quaternion rightClosedRotation;
@@ -26,11 +27,9 @@ public class DoubleDoorInteraction : MonoBehaviour
 
     void Start()
     {
-        // Store closed rotations
         leftClosedRotation = leftDoor.localRotation;
         rightClosedRotation = rightDoor.localRotation;
 
-        // Calculate open rotations
         leftOpenRotation = leftClosedRotation *
             Quaternion.Euler(0, openAngle, 0);
 
@@ -38,21 +37,36 @@ public class DoubleDoorInteraction : MonoBehaviour
             Quaternion.Euler(0, openAngle, 0);
     }
 
-    void Update()
+    // Text displayed by the universal interaction script
+    public string GetInteractionText()
     {
-        float distance = Vector3.Distance(
-            transform.position,
-            player.position
-        );
+        return isOpen ? "[E] Close" : "[E] Open";
+    }
 
-        if (distance <= interactionDistance &&
-            Keyboard.current.eKey.wasPressedThisFrame)
+    // Called when the player presses E
+    public void Interact()
+    {
+        // Check if the door is locked
+        switch (lockedDoor.TryUnlock(inventory))
         {
-            if (currentCoroutine != null)
-                StopCoroutine(currentCoroutine);
-
-            currentCoroutine = StartCoroutine(ToggleDoor());
+            case UnlockResult.NoKey:
+                MessageUI.Instance.Show("It's locked. I need to find the key.");
+                return;
+            case UnlockResult.WrongKey:
+                MessageUI.Instance.Show("This isn't the right key.");
+                return;
+            case UnlockResult.Unlocked:
+                MessageUI.Instance.Show("It opened!");
+                break; // fall through and open it
         }
+
+        if (currentCoroutine != null)
+        {
+            StopCoroutine(currentCoroutine);
+        }
+
+        currentCoroutine = StartCoroutine(ToggleDoor());
+
     }
 
     private IEnumerator ToggleDoor()
@@ -64,7 +78,7 @@ public class DoubleDoorInteraction : MonoBehaviour
         Quaternion rightTarget = isOpen
             ? rightClosedRotation
             : rightOpenRotation;
-
+        
         isOpen = !isOpen;
 
         while (
@@ -89,5 +103,7 @@ public class DoubleDoorInteraction : MonoBehaviour
 
         leftDoor.localRotation = leftTarget;
         rightDoor.localRotation = rightTarget;
+
+        currentCoroutine = null;
     }
 }

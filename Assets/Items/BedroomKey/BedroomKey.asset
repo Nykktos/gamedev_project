@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d98fb97cbc047484ebb36114185f6f06, type: 3}
   m_Name: BedroomKey
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemID: bedroom_key
   itemName: Bedroom Key
   icon: {fileID: 3249793897093742380, guid: c61ffd135c3d0d844adc15c5bb3e9051, type: 3}
   itemPrefab: {fileID: 5724287273542513346, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
