@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d98fb97cbc047484ebb36114185f6f06, type: 3}
-  m_Name: Key
+  m_Name: ExamRoomKey
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
-  itemName: Key
-  icon: {fileID: -7511967566865430983, guid: 9bb3592c5054a1c47b360fb0fd212089, type: 3}
-  itemPrefab: {fileID: 0}
-  handItemPrefab: {fileID: 0}
+  itemID: examroom_key
+  itemName: Exam Room Key
+  icon: {fileID: 0}
+  itemPrefab: {fileID: 9056987613152291664, guid: bff7ec749ce35f8489c09989bf405e9c, type: 3}
+  handItemPrefab: {fileID: 5709512208867313744, guid: 543bc435ef7990d44b4f1f1161b4847f, type: 3}

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public enum UnlockResult { AlreadyUnlocked, NoKey, WrongKey, Unlocked }
 
-public class LockedDoor : MonoBehaviour
+public class KeyLocked : MonoBehaviour, ILock
 {
     public string requiredItemID;
     public bool IsUnlocked { get; private set; }

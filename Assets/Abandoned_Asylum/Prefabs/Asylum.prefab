@@ -307,11 +307,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   leftDoor: {fileID: 0}
   rightDoor: {fileID: 0}
-  player: {fileID: 0}
-  interactionDistance: 2
   openAngle: 90
   openSpeed: 2
   isOpen: 0
+  inventory: {fileID: 0}
+  lockedDoor: {fileID: 0}
 --- !u!1 &6028455261486289305
 GameObject:
   m_ObjectHideFlags: 0
@@ -425,55 +425,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300004, guid: 386fb276c56b1794aa3cb06650db7b78, type: 3}
---- !u!1 &6093149638961072214
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2873508063011849834}
-  - component: {fileID: 5767337493200244268}
-  m_Layer: 0
-  m_Name: Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2873508063011849834
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6093149638961072214}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.528, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8602339930144251218}
-  m_Father: {fileID: 8610667547342047604}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5767337493200244268
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6093149638961072214}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2395892dce74c3b46b67475630bb2889, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  openAngle: -90
-  isOpen: 0
-  player: {fileID: 0}
-  interactionDistance: 2
 --- !u!1 &7754258326780527387
 GameObject:
   m_ObjectHideFlags: 0
@@ -522,11 +473,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   leftDoor: {fileID: 3449850783118175801}
   rightDoor: {fileID: 6942685045912015310}
-  player: {fileID: 0}
-  interactionDistance: 2
   openAngle: 90
   openSpeed: 2
   isOpen: 0
+  inventory: {fileID: 0}
+  lockedDoor: {fileID: 0}
 --- !u!1 &8604338806303997050
 GameObject:
   m_ObjectHideFlags: 0
@@ -59444,6 +59395,7 @@ GameObject:
   - component: {fileID: 8581906774030332574}
   - component: {fileID: 8591689653958676878}
   - component: {fileID: 8614262653606106590}
+  - component: {fileID: 348270021246594388}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -59460,11 +59412,11 @@ Transform:
   m_GameObject: {fileID: 8604739965276052232}
   serializedVersion: 2
   m_LocalRotation: {x: -0.00000003774895, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0020173192, y: 1.9714341, z: -0.081996955}
+  m_LocalPosition: {x: 0.5300173, y: 1.9714341, z: -0.081996955}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2873508063011849834}
+  m_Father: {fileID: 8610667547342047604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8581906774030332574
 MeshFilter:
@@ -59545,6 +59497,25 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300002, guid: 30a37ce794ca1c94192e4d8721b12940, type: 3}
+--- !u!114 &348270021246594388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8604739965276052232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2395892dce74c3b46b67475630bb2889, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteraction
+  rotationAxis: {x: 0, y: 1, z: 0}
+  openAngle: -90
+  openSpeed: 3.5
+  isOpen: 0
+  player: {fileID: 0}
+  interactionDistance: 2
+  keypad: {fileID: 0}
 --- !u!1 &8604740991278443496
 GameObject:
   m_ObjectHideFlags: 0
@@ -153275,7 +153246,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8601980020870194262}
-  - {fileID: 2873508063011849834}
+  - {fileID: 8602339930144251218}
   m_Father: {fileID: 8602034128066377694}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8605299833823428640

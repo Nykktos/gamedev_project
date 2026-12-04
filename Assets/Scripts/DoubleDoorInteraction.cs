@@ -15,7 +15,7 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
 
     [Header("Lock Settings")]
     public Inventory inventory;
-    public LockedDoor lockedDoor;
+    public KeyLocked lockedDoor;
 
     private Quaternion leftClosedRotation;
     private Quaternion rightClosedRotation;
@@ -46,18 +46,21 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
     // Called when the player presses E
     public void Interact()
     {
-        // Check if the door is locked
-        switch (lockedDoor.TryUnlock(inventory))
+        // Only check the lock if this door has one
+        if (lockedDoor != null)
         {
-            case UnlockResult.NoKey:
-                MessageUI.Instance.Show("It's locked. I need to find the key.");
-                return;
-            case UnlockResult.WrongKey:
-                MessageUI.Instance.Show("This isn't the right key.");
-                return;
-            case UnlockResult.Unlocked:
-                MessageUI.Instance.Show("It opened!");
-                break; // fall through and open it
+            switch (lockedDoor.TryUnlock(inventory))
+            {
+                case UnlockResult.NoKey:
+                    MessageUI.Instance.Show("It's locked. I need to find the key.");
+                    return;
+                case UnlockResult.WrongKey:
+                    MessageUI.Instance.Show("This isn't the right key.");
+                    return;
+                case UnlockResult.Unlocked:
+                    MessageUI.Instance.Show("It opened!");
+                    break; // fall through and open it
+            }
         }
 
         if (currentCoroutine != null)
@@ -66,7 +69,6 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
         }
 
         currentCoroutine = StartCoroutine(ToggleDoor());
-
     }
 
     private IEnumerator ToggleDoor()
