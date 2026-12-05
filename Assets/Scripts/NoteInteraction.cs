@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class NoteInteractable : MonoBehaviour, IInteractable
 {
-    [SerializeField] private string interactionText = "Read note";
+    [SerializeField] private string interactionText = "[E] Read note";
     [SerializeField] private GameObject notePanel;
     [SerializeField] private UnityEngine.UI.Image panelImage;
     [SerializeField] private Sprite noteSprite;

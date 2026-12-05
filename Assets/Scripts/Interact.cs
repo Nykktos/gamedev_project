@@ -12,6 +12,7 @@ public class Interact : MonoBehaviour
     public TMP_Text interactText;
 
     private IInteractable currentInteractable;
+    private Highlightable currentHighlight;
 
     void Update()
     {
@@ -28,43 +29,45 @@ public class Interact : MonoBehaviour
     void DetectInteractable()
     {
         IInteractable newInteractable = null;
-        Renderer newRenderer = null;
+        Highlightable newHighlight = null;
 
-        Ray ray = Camera.main.ViewportPointToRay(
-            new Vector3(0.5f, 0.5f, 0f)
-        );
+        Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
-        RaycastHit hit;
-
-        if (Physics.Raycast(ray, out hit, raycastDistance))
+        if (Physics.Raycast(ray, out RaycastHit hit, raycastDistance))
         {
-            newInteractable =
-                hit.collider.GetComponentInParent<IInteractable>();
+            newInteractable = hit.collider.GetComponentInParent<IInteractable>();
 
             if (newInteractable != null)
-            {
-                newRenderer = hit.collider.GetComponent<Renderer>();
-
-                if (newRenderer == null)
-                {
-                    newRenderer = hit.collider.GetComponentInParent<Renderer>();
-                }
-            }
+                newHighlight = hit.collider.GetComponentInParent<Highlightable>();
         }
 
         currentInteractable = newInteractable;
 
-        // Show or hide interaction prompt
+        // Only touch materials when the target actually changes
+        if (newHighlight != currentHighlight)
+        {
+            if (currentHighlight != null) currentHighlight.SetHighlight(false);
+            if (newHighlight != null) newHighlight.SetHighlight(true);
+            currentHighlight = newHighlight;
+        }
+
         if (currentInteractable != null)
         {
             interactionPrompt.SetActive(true);
-
-            interactText.text =
-                currentInteractable.GetInteractionText();
+            interactText.text = currentInteractable.GetInteractionText();
         }
         else
         {
             interactionPrompt.SetActive(false);
+        }
+    }
+
+    void OnDisable()
+    {
+        if (currentHighlight != null)
+        {
+            currentHighlight.SetHighlight(false);
+            currentHighlight = null;
         }
     }
 }

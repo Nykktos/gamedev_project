@@ -18,6 +18,19 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Color FullStaminaColor = Color.green;
     [SerializeField] private Color LowStaminaColor = Color.red;
     private bool canSprint = true;
+    private bool hasPantedThisDrain = false;
+
+    [Header("Crouching")]
+    [SerializeField] private float CrouchSpeed = 2.5f;
+    [SerializeField] private float CrouchHeight = 1.0f;
+    [SerializeField] private float CrouchCameraHeight = 0.5f;
+    [SerializeField] private float CrouchTransitionSpeed = 8f;
+
+    private float standingHeight;
+    private Vector3 standingCenter;
+    private float standingCameraHeight;
+    private bool isCrouching = false;
+    private InputAction crouchInput;
 
     [SerializeField] private float JumpForce = 8.0f;
     [SerializeField] private float Gravity = 28.0f;
@@ -30,8 +43,6 @@ public class PlayerController : MonoBehaviour
 
     private InputAction moveInput;
     private InputAction runInput;
-    private InputAction jumpInput;
-    private bool jumped = false;
 
     private float currentMoveSpeed = 0f;
     private Vector3 moveDirection = Vector3.zero;
@@ -46,6 +57,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float RunBobAmount = 0.09f;
     [SerializeField] private float BobSmoothness = 8f;
     private Vector3 cameraStartPosition;
+    private Vector3 currentCameraPosition;
     private float bobTimer = 0f;
 
     [Header("Footsteps")]
@@ -53,8 +65,16 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private AudioClip[] FootstepSounds;
     [SerializeField] private float WalkStepInterval = 0.5f;
     [SerializeField] private float RunStepInterval = 0.3f;
+    [SerializeField] private float CrouchStepInterval = 0.8f;
     private float footstepTimer = 0f;
     private int lastFootstepIndex = -1;
+
+    [Header("Movement Noise")]
+    [SerializeField] private float CrouchNoiseRadius = 3f;
+    [SerializeField] private float WalkNoiseRadius = 8f;
+    [SerializeField] private float RunNoiseRadius = 15f;
+
+    private PlayerNoise playerNoise;
 
     [Header("Panting")]
     [SerializeField] private AudioSource pantingSource;
@@ -70,12 +90,19 @@ public class PlayerController : MonoBehaviour
         mainCamera = GetComponentInChildren<Camera>();
         characterController = GetComponentInChildren<CharacterController>();
         cameraStartPosition = mainCamera.transform.localPosition;
+        currentCameraPosition = cameraStartPosition;
+
+        playerNoise = GetComponent<PlayerNoise>();
 
         moveInput = InputSystem.actions.FindAction("Move");
         runInput = InputSystem.actions.FindAction("Sprint");
 
-        jumpInput = InputSystem.actions.FindAction("Jump");
-        jumpInput.started += Jumped;
+        crouchInput = InputSystem.actions.FindAction("Crouch");
+
+        // Store original standing dimensions
+        standingHeight = characterController.height;
+        standingCenter = characterController.center;
+        standingCameraHeight = cameraStartPosition.y;
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -89,9 +116,6 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 moveVector = moveInput.ReadValue<Vector2>();
         Vector2 mouseDelta = new Vector2(Mouse.current.delta.x.ReadValue(), Mouse.current.delta.y.ReadValue());
-
-        if (!characterController.isGrounded)
-            jumped = false;
 
         // Check if player is moving and holding sprint
         bool isMoving = moveVector.magnitude > 0.1f;
@@ -108,7 +132,7 @@ public class PlayerController : MonoBehaviour
             canSprint = true;
         }
 
-        bool isRunning = runInput.IsPressed() && isMoving && canSprint;
+        bool isRunning = runInput.IsPressed() && isMoving && canSprint && !isCrouching;
 
         if (isRunning)
         {
@@ -121,18 +145,26 @@ public class PlayerController : MonoBehaviour
 
         Stamina = Mathf.Clamp(Stamina, 0, MaxStamina);
 
-        currentMoveSpeed = isRunning ? RunningSpeed : WalkSpeed;
+        if (isCrouching)
+        {
+            currentMoveSpeed = CrouchSpeed;
+        }
+        else
+        {
+            currentMoveSpeed = isRunning ? RunningSpeed : WalkSpeed;
+        }
 
         float staminaPercentage = MaxStamina > 0 ? Stamina / MaxStamina : 0;
 
         StaminaBar.fillAmount = staminaPercentage;
         StaminaBar.color = Color.Lerp(LowStaminaColor, FullStaminaColor, staminaPercentage);
 
+        HandleMovement(moveVector);
+        HandleLooking(mouseDelta);
+        HandleCrouching();
         HandleCameraBobbing(isMoving, isRunning);
         HandleFootsteps(isMoving, isRunning);
         HandlePanting();
-        HandleMovement(moveVector);
-        HandleLooking(mouseDelta);
     }
 
     private void HandleMovement(Vector2 moveVector)
@@ -140,31 +172,28 @@ public class PlayerController : MonoBehaviour
         Vector3 forward = transform.TransformDirection(Vector3.forward);
         Vector3 right = transform.TransformDirection(Vector3.right);
 
-        float oldY = moveDirection.y;
+        Vector2 newSpeed = new Vector2(
+            moveVector.y * currentMoveSpeed,
+            moveVector.x * currentMoveSpeed
+        );
 
-        Vector2 newSpeed = new Vector2(moveVector.y * currentMoveSpeed, moveVector.x * currentMoveSpeed);
+        Vector3 horizontalMovement =
+            (forward * newSpeed.x) + (right * newSpeed.y);
 
-        moveDirection = (forward * newSpeed.x) + (right * newSpeed.y);
+        moveDirection.x = horizontalMovement.x;
+        moveDirection.z = horizontalMovement.z;
 
-        if (jumped && characterController.isGrounded)
-            moveDirection.y = JumpForce;
+        // Apply gravity
+        if (characterController.isGrounded)
+        {
+            moveDirection.y = -2f;
+        }
         else
-            moveDirection.y = oldY;
-
-        if (!characterController.isGrounded)
         {
             moveDirection.y -= Gravity * Time.deltaTime;
         }
 
         characterController.Move(moveDirection * Time.deltaTime);
-    }
-
-    private void Jumped(InputAction.CallbackContext context)
-    {
-        if (characterController.isGrounded)
-        {
-            jumped = true;
-        }
     }
 
     private void HandleLooking(Vector2 mouseDelta)
@@ -181,7 +210,7 @@ public class PlayerController : MonoBehaviour
         float bobSpeed = isRunning ? RunBobSpeed : WalkBobSpeed;
         float bobAmount = isRunning ? RunBobAmount : WalkBobAmount;
 
-        Vector3 targetPosition = cameraStartPosition;
+        Vector3 targetPosition = currentCameraPosition;
 
         if (isMoving && characterController.isGrounded)
         {
@@ -203,9 +232,29 @@ public class PlayerController : MonoBehaviour
     }
     private void HandleFootsteps(bool isMoving, bool isRunning)
     {
+        if (footstepSource == null || FootstepSounds == null)
+            return;
+
         if (isMoving && characterController.isGrounded)
         {
-            float stepInterval = isRunning ? RunStepInterval : WalkStepInterval;
+            float stepInterval;
+            float noiseRadius;
+
+            if (isCrouching)
+            {
+                stepInterval = CrouchStepInterval;
+                noiseRadius = CrouchNoiseRadius;
+            }
+            else if (isRunning)
+            {
+                stepInterval = RunStepInterval;
+                noiseRadius = RunNoiseRadius;
+            }
+            else
+            {
+                stepInterval = WalkStepInterval; 
+                noiseRadius = WalkNoiseRadius;
+            }
 
             footstepTimer += Time.deltaTime;
 
@@ -242,21 +291,22 @@ public class PlayerController : MonoBehaviour
         if (pantingSource == null || PantingSounds.Length == 0)
             return;
 
-        // Start panting when stamina reaches zero
-        if (Stamina <= PantingThreshold)
+        // Play panting only once when stamina reaches zero
+        if (Stamina <= PantingThreshold && !hasPantedThisDrain)
         {
-            if (!pantingSource.isPlaying)
-            {
-                PlayRandomPanting();
-            }
+            PlayRandomPanting();
+            hasPantedThisDrain = true;
         }
+
         // Stop panting when stamina recovers
-        else if (Stamina >= PantingStopThreshold)
+        if (Stamina >= PantingStopThreshold)
         {
             if (pantingSource.isPlaying)
             {
                 pantingSource.Stop();
             }
+
+            hasPantedThisDrain = false;
         }
     }
     private void PlayRandomPanting()
@@ -274,5 +324,36 @@ public class PlayerController : MonoBehaviour
         pantingSource.clip = PantingSounds[randomIndex];
         pantingSource.loop = true;
         pantingSource.Play();
+    }
+
+    private void HandleCrouching()
+    {
+        isCrouching = crouchInput.IsPressed();
+
+        float targetHeight = isCrouching ? CrouchHeight : standingHeight;
+        float targetCameraHeight = isCrouching
+            ? CrouchCameraHeight
+            : cameraStartPosition.y;
+
+        // Adjust Character Controller height
+        characterController.height = Mathf.Lerp(
+            characterController.height,
+            targetHeight,
+            Time.deltaTime * CrouchTransitionSpeed
+        );
+
+        // Keep feet in the same position
+        characterController.center = new Vector3(
+            standingCenter.x,
+            standingCenter.y - (standingHeight - characterController.height) / 2f,
+            standingCenter.z
+        );
+
+        // Adjust camera position
+        currentCameraPosition.y = Mathf.Lerp(
+            currentCameraPosition.y,
+            targetCameraHeight,
+            Time.deltaTime * CrouchTransitionSpeed
+        );
     }
 }
