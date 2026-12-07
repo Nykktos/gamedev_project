@@ -1,8 +1,12 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class ItemPickup : MonoBehaviour, IInteractable
 {
     public ItemSO itemData;
+
+    [Header("Events")]
+    public UnityEvent onPickedUp;
 
     private bool isPickedUp = false;
 
@@ -27,6 +31,8 @@ public class ItemPickup : MonoBehaviour, IInteractable
         }
 
         inventory.AddItem(itemData);
+
+        onPickedUp?.Invoke();   // fire before the item is destroyed
 
         Destroy(gameObject);
     }

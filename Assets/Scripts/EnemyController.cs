@@ -13,8 +13,15 @@ public class EnemyController : MonoBehaviour
 
     [Header("Patrol Settings")]
     [SerializeField] private float patrolWaitTime = 2f;
-    [SerializeField] private float stopAtDistance = 0.5f;
     [SerializeField] private float patrolSpeed = 2f;
+
+    [Header("Hearing")]
+    [SerializeField] private float closeHearingRange = 2.5f;  // this close, he notices you outright and chases
+    [SerializeField] private float wallMuffle = 0.5f;         // radius multiplier when a wall is between you
+    [SerializeField] private float investigateWaitTime = 4f;
+    private bool _isInvestigating;
+    private bool _isInvestigateWaiting;
+    private Vector3 _noisePos;
 
     [Header("Chase Settings")]
     [SerializeField] private float playerRunSpeed = 5f;       // Match this to your player's run speed
@@ -22,10 +29,47 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float boostDuration = 1.5f;      // How long the quick start boost lasts
     [SerializeField] private float sightRange = 10f;          // Distance to spot the player
     [SerializeField] private float losePlayerRange = 15f;     // Distance to stop chasing
+    [SerializeField] private float viewAngle = 110f;        // Total field of view in degrees
+    [SerializeField] private float eyeHeight = 1.6f;        // Where the enemy "looks" from
+    [SerializeField] private float playerTargetHeight = 1f; // Aim at the player's chest, not their feet
+    [SerializeField] private LayerMask obstacleMask;        // Walls, doors, etc. that block sight
+
+    [Header("Chase Memory")]
+    [SerializeField] private float loseSightTime = 6f;     // Give up if he hasn't seen you for this long
+    [SerializeField] private float doorNoticeRadius = 2.5f; // A door this close to you counts as "the one you went through"
+    [SerializeField] private float doorOpenRange = 1.8f;    // Must be bigger than the agent's Stopping Distance
+
+    private Vector3 _lastKnownPos;
+    private Collider _lastSeenDoor;
+    private float _lostSightTimer;
+
+    private static readonly int AttackTrigger = Animator.StringToHash("Attack");
+
+    [Header("Attack Settings")]
+    [SerializeField] private float attackRange = 1.5f;
+    [SerializeField] private float attackDuration = 1.2f;  // match your attack clip length
+    [SerializeField] private float attackCooldown = 1.5f;
+    [SerializeField] private float attackHitDelay = 0.4f;  // when the hit lands during the animation
+
+    private bool _isAttacking;
+    private float _nextAttackTime;
 
     [Header("Door Settings")]
     [SerializeField] private float doorCheckDistance = 1.5f;
     [SerializeField] private LayerMask doorLayer;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource nearSource;       // looping "he's close" sound
+    [SerializeField] private AudioSource stingSource;      // one-shot at chase start
+    [SerializeField] private AudioSource chaseLoopSource;  // looping chase sound
+    [SerializeField] private AudioClip stingClip;
+    [SerializeField] private float nearRange = 12f;        // distance where the near sound starts
+    [SerializeField] private float nearMaxVolume = 0.8f;
+    [SerializeField] private float chaseLoopMaxVolume = 1f;
+    [SerializeField] private float audioFadeSpeed = 1.5f;  // volume units per second
+    [SerializeField] private float slowestBeatInterval = 1.4f;  // seconds between beats at the edge of nearRange
+    [SerializeField] private float fastestBeatInterval = 0.4f;  // seconds between beats when he's right next to you
+    private float _beatTimer;
 
     private NavMeshAgent _agent;
     private Animator _animator;
@@ -42,6 +86,17 @@ public class EnemyController : MonoBehaviour
 
     private void Start()
     {
+        if (nearSource != null)
+        {
+            nearSource.loop = false;
+            nearSource.volume = 0f;
+        }
+
+        if (chaseLoopSource != null)
+        {
+            chaseLoopSource.loop = true;
+            chaseLoopSource.volume = 0f;
+        }
         _agent.speed = patrolSpeed;
         GoToNextPatrolPoint();
     }
@@ -51,16 +106,31 @@ public class EnemyController : MonoBehaviour
         CheckForPlayer();
         CheckForDoors();
 
-        if (_isChasing)
+        if (_isAttacking)
         {
-            ChasePlayer();
-        }
-        else
-        {
-            Patrol();
+            FacePlayer();
+            UpdateAnimations();
+            UpdateAudio();
+            return;
         }
 
+        if (_isChasing)
+            ChasePlayer();
+        else if (_isInvestigating)
+            Investigate();
+        else
+            Patrol();
+
         UpdateAnimations();
+        UpdateAudio();
+    }
+
+    private void OnEnable() { PlayerNoise.OnNoiseGenerated += OnNoiseHeard; }
+    private void OnDisable()
+    {
+        PlayerNoise.OnNoiseGenerated -= OnNoiseHeard;
+        if (nearSource != null) nearSource.Stop();
+        if (chaseLoopSource != null) chaseLoopSource.Stop();
     }
 
     private void CheckForPlayer()
@@ -69,36 +139,73 @@ public class EnemyController : MonoBehaviour
 
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
-        if (!_isChasing && distanceToPlayer <= sightRange)
+        if (!_isChasing)
         {
-            StartChase();
+            if (distanceToPlayer <= sightRange && CanSeePlayer())
+                StartChase();
         }
-        else if (_isChasing && distanceToPlayer >= losePlayerRange)
+        else if (distanceToPlayer >= losePlayerRange)
         {
             StopChase();
         }
+    }
+
+    private bool CanSeePlayer(bool ignoreAngle = false)
+    {
+        Vector3 eyePos = transform.position + Vector3.up * eyeHeight;
+        Vector3 targetPos = player.position + Vector3.up * playerTargetHeight;
+        Vector3 dirToPlayer = targetPos - eyePos;
+
+        if (!ignoreAngle)
+        {
+            Vector3 flatDir = new Vector3(dirToPlayer.x, 0f, dirToPlayer.z);
+            if (Vector3.Angle(transform.forward, flatDir) > viewAngle * 0.5f)
+                return false;
+        }
+
+        if (Physics.Raycast(eyePos, dirToPlayer.normalized, dirToPlayer.magnitude, obstacleMask))
+            return false;
+
+        return true;
     }
 
     private void StartChase()
     {
         _isChasing = true;
         _isWaiting = false;
+        _isInvestigating = false;
+        _isInvestigateWaiting = false;
         StopAllCoroutines();
         _agent.isStopped = false;
 
+        if (stingSource != null && stingClip != null)
+            stingSource.PlayOneShot(stingClip);
+
+        if (chaseLoopSource != null && !chaseLoopSource.isPlaying)
+            chaseLoopSource.Play();
+
         // Start the quick boost timer
         _boostTimer = boostDuration;
+
+        _lastKnownPos = player.position;
+        _lastSeenDoor = null;
+        _lostSightTimer = 0f;
     }
 
     private void StopChase()
     {
         _isChasing = false;
         _agent.speed = patrolSpeed;
+        _isAttacking = false;
+        _agent.isStopped = false;
         GoToNextPatrolPoint();
     }
 
     private void ChasePlayer()
     {
+        TryAttack();
+        if (_isAttacking) return;
+
         // During the quick boost, match player speed (never faster).
         // After the boost ends, drop to 0.5 slower than the player.
         if (_boostTimer > 0f)
@@ -111,7 +218,7 @@ public class EnemyController : MonoBehaviour
             _agent.speed = Mathf.Max(0.5f, playerRunSpeed - slowerThanPlayer);
         }
 
-        _agent.SetDestination(player.position);
+        UpdateChaseTarget();
     }
 
     private void CheckForDoors()
@@ -121,14 +228,15 @@ public class EnemyController : MonoBehaviour
         if (Physics.Raycast(rayOrigin, transform.forward, out RaycastHit hit, doorCheckDistance, doorLayer))
         {
             // Calls "OpenDoor" on whatever door script is attached to the door
-            hit.collider.SendMessage("OpenDoor", SendMessageOptions.DontRequireReceiver);
+            hit.collider.SendMessageUpwards("OpenDoor", SendMessageOptions.DontRequireReceiver);
         }
     }
 
     private void Patrol()
     {
-        if (_isWaiting) return;
-        if (!_agent.pathPending && _agent.remainingDistance <= stopAtDistance)
+        if (_isWaiting || _agent.pathPending) return;
+
+        if (_agent.remainingDistance <= _agent.stoppingDistance + 0.1f)
         {
             StartCoroutine(WaitAtPatrolPoint());
         }
@@ -155,11 +263,237 @@ public class EnemyController : MonoBehaviour
     }
 
     private void UpdateAnimations()
-{
-    bool isMoving = _agent.velocity.sqrMagnitude > 0.01f;
-    _animator.SetBool(IsWalking, isMoving);
+    {
+        bool isMoving = _agent.velocity.sqrMagnitude > 0.01f && !_agent.isStopped;
 
-    // Speed up the walk animation slightly while chasing so it doesn't look like it's sliding
-    _animator.speed = _isChasing ? 1.5f : 1f;
-}
+        _animator.SetBool(IsWalking, isMoving && !_isChasing);
+        _animator.SetBool(IsRunning, isMoving && _isChasing);
+        _animator.speed = 1f;
+    }
+
+    private void UpdateChaseTarget()
+    {
+        if (CanSeePlayer(true))
+        {
+            _lostSightTimer = 0f;
+            _lastKnownPos = player.position;
+            _lastSeenDoor = FindDoorNear(player.position); // remember any door you're passing through
+            _agent.SetDestination(player.position);
+            return;
+        }
+
+        // Can't see the player: follow his trail instead of cheating
+        _lostSightTimer += Time.deltaTime;
+
+        if (_lastSeenDoor != null)
+        {
+            Vector3 doorCenter = _lastSeenDoor.bounds.center;
+
+            // Walk to the nearest walkable spot beside the door, not the hinge
+            if (NavMesh.SamplePosition(doorCenter, out NavMeshHit navHit, 2f, NavMesh.AllAreas))
+                _agent.SetDestination(navHit.position);
+            else
+                _agent.SetDestination(doorCenter);
+
+            // Distance to the door's surface, not its pivot
+            Vector3 closestPoint = _lastSeenDoor.bounds.ClosestPoint(transform.position);
+            if (Vector3.Distance(transform.position, closestPoint) <= doorOpenRange)
+            {
+                _lastSeenDoor.SendMessageUpwards("OpenDoor", SendMessageOptions.DontRequireReceiver);
+                _lastSeenDoor = null;
+                _lostSightTimer = 0f;
+                _agent.SetDestination(_lastKnownPos);
+            }
+        }
+        else
+        {
+            _agent.SetDestination(_lastKnownPos);
+        }
+
+        if (_lostSightTimer >= loseSightTime)
+            StopChase();
+    }
+
+    private Collider FindDoorNear(Vector3 position)
+    {
+        Collider[] doors = Physics.OverlapSphere(position, doorNoticeRadius, doorLayer);
+        Collider closest = null;
+        float best = float.MaxValue;
+
+        foreach (var d in doors)
+        {
+            float dist = (d.bounds.center - position).sqrMagnitude;
+            if (dist < best)
+            {
+                best = dist;
+                closest = d;
+            }
+        }
+        return closest;
+    }
+
+    // Attack Methods
+    private void TryAttack()
+    {
+        if (_isAttacking || Time.time < _nextAttackTime) return;
+
+        float dist = Vector3.Distance(transform.position, player.position);
+        if (dist <= attackRange && CanSeePlayer(true))
+            StartCoroutine(AttackRoutine());
+    }
+
+    private IEnumerator AttackRoutine()
+    {
+        _isAttacking = true;
+        _agent.isStopped = true;
+        _agent.velocity = Vector3.zero;
+
+        _animator.SetTrigger(AttackTrigger);
+
+        yield return new WaitForSeconds(attackHitDelay);
+
+        // Apply damage here if the player is still in range
+        if (Vector3.Distance(transform.position, player.position) <= attackRange + 0.5f)
+        {
+            Debug.Log("Enemy hit the player!");
+            // player.GetComponent<PlayerHealth>()?.TakeDamage(10);
+        }
+
+        yield return new WaitForSeconds(attackDuration - attackHitDelay);
+
+        _agent.isStopped = false;
+        _isAttacking = false;
+        _nextAttackTime = Time.time + attackCooldown;
+    }
+
+    private void FacePlayer()
+    {
+        Vector3 dir = player.position - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.001f) return;
+
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation, Quaternion.LookRotation(dir), Time.deltaTime * 8f);
+    }
+
+    private void OnNoiseHeard(Vector3 noisePos, float radius)
+    {
+        if (_isAttacking) return;
+
+        // Walls muffle sound
+        Vector3 earPos = transform.position + Vector3.up * eyeHeight;
+        if (Physics.Linecast(earPos, noisePos + Vector3.up * playerTargetHeight, obstacleMask))
+            radius *= wallMuffle;
+
+        float dist = Vector3.Distance(transform.position, noisePos);
+        if (dist > radius) return;
+
+        // Already chasing: the noise updates where he thinks you are
+        if (_isChasing)
+        {
+            _lastKnownPos = noisePos;
+            _lostSightTimer = 0f;
+            return;
+        }
+
+        // Very close: he notices you directly
+        if (dist <= closeHearingRange)
+        {
+            StartChase();
+            return;
+        }
+
+        // Otherwise go investigate
+        StartInvestigating(noisePos);
+    }
+
+    private void StartInvestigating(Vector3 noisePos)
+    {
+        StopAllCoroutines();
+        _isWaiting = false;
+        _isInvestigateWaiting = false;
+        _isInvestigating = true;
+
+        _noisePos = NavMesh.SamplePosition(noisePos, out NavMeshHit hit, 3f, NavMesh.AllAreas)
+            ? hit.position
+            : noisePos;
+
+        _agent.isStopped = false;
+        _agent.speed = patrolSpeed;
+        _agent.SetDestination(_noisePos);
+    }
+
+    private void Investigate()
+    {
+        if (_isInvestigateWaiting || _agent.pathPending) return;
+
+        if (_agent.remainingDistance <= _agent.stoppingDistance + 0.1f)
+            StartCoroutine(InvestigateRoutine());
+    }
+
+    private IEnumerator InvestigateRoutine()
+    {
+        _isInvestigateWaiting = true;
+        _agent.isStopped = true;
+
+        yield return new WaitForSeconds(investigateWaitTime);
+
+        _agent.isStopped = false;
+        _isInvestigating = false;
+        _isInvestigateWaiting = false;
+
+        // Go back to the patrol point he was heading to before
+        int len = patrolPoints.Length;
+        if (len > 0)
+            _currentPatrolIndex = (_currentPatrolIndex - 1 + len) % len;
+        GoToNextPatrolPoint();
+    }
+
+    private void UpdateAudio()
+    {
+        float step = audioFadeSpeed * Time.deltaTime;
+
+        // Near sound: only when NOT chasing, louder the closer he is
+        if (nearSource != null && nearSource.clip != null)
+        {
+            float nearTarget = 0f;
+            float closeness = 0f;   // 0 = edge of range, 1 = on top of you
+
+            if (!_isChasing && player != null)
+            {
+                float dist = Vector3.Distance(transform.position, player.position);
+                if (dist <= nearRange)
+                {
+                    closeness = 1f - dist / nearRange;
+                    nearTarget = closeness * nearMaxVolume;
+                }
+            }
+
+            nearSource.volume = Mathf.MoveTowards(nearSource.volume, nearTarget, step);
+
+            if (closeness > 0f)
+            {
+                _beatTimer -= Time.deltaTime;
+                if (_beatTimer <= 0f)
+                {
+                    nearSource.PlayOneShot(nearSource.clip);
+                    _beatTimer = Mathf.Lerp(slowestBeatInterval, fastestBeatInterval, closeness);
+                }
+            }
+            else
+            {
+                _beatTimer = 0f;   // first beat plays immediately when he comes into range
+            }
+        }
+
+        // Chase loop: fades in while chasing, fades out and stops when the chase ends
+        if (chaseLoopSource != null)
+        {
+            float chaseTarget = _isChasing ? chaseLoopMaxVolume : 0f;
+            chaseLoopSource.volume = Mathf.MoveTowards(chaseLoopSource.volume, chaseTarget, step);
+
+            if (!_isChasing && chaseLoopSource.volume <= 0f && chaseLoopSource.isPlaying)
+                chaseLoopSource.Stop();
+        }
+    }
 }

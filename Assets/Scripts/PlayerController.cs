@@ -261,6 +261,7 @@ public class PlayerController : MonoBehaviour
             if (footstepTimer >= stepInterval)
             {
                 PlayRandomFootstep();
+                playerNoise?.GenerateNoise(noiseRadius);
                 footstepTimer = 0f;
             }
         }

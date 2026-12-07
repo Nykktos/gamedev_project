@@ -87,4 +87,11 @@ public class DoorInteraction : MonoBehaviour, IInteractable
         transform.localRotation = targetRotation;
         _currentCoroutine = null;
     }
+
+    // Called by the enemy. Only opens, never closes. Ignores locks.
+    public void OpenDoor()
+    {
+        if (isOpen) return;
+        StartToggle();
+    }
 }

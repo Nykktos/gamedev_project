@@ -108,4 +108,15 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
 
         currentCoroutine = null;
     }
+
+    // called by the enemy. Only opens, never closes. Ignores locks.
+    public void OpenDoor()
+    {
+        if (isOpen) return;
+
+        if (currentCoroutine != null)
+            StopCoroutine(currentCoroutine);
+
+        currentCoroutine = StartCoroutine(ToggleDoor());
+    }
 }
