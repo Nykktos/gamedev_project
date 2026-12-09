@@ -15,5 +15,5 @@ MonoBehaviour:
   itemID: basement_key
   itemName: Basement Key
   icon: {fileID: 0}
-  itemPrefab: {fileID: 0}
-  handItemPrefab: {fileID: 0}
+  itemPrefab: {fileID: 7744928146615230386, guid: a2bd5324440cd664ebc8ee9058483b6f, type: 3}
+  handItemPrefab: {fileID: 8957853472343654066, guid: f71c70936519a0f46a37b4dd766976e5, type: 3}

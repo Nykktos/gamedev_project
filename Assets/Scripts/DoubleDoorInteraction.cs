@@ -119,4 +119,28 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
 
         currentCoroutine = StartCoroutine(ToggleDoor());
     }
+
+    // Called by the enemy. Only closes, never opens.
+    public void CloseDoor()
+    {
+        if (!isOpen) return;
+
+        if (currentCoroutine != null)
+            StopCoroutine(currentCoroutine);
+
+        currentCoroutine = StartCoroutine(ToggleDoor());
+    }
+
+    public void ResetToClosed()
+    {
+        if (currentCoroutine != null)
+        {
+            StopCoroutine(currentCoroutine);
+            currentCoroutine = null;
+        }
+
+        leftDoor.localRotation = leftClosedRotation;
+        rightDoor.localRotation = rightClosedRotation;
+        isOpen = false;
+    }
 }

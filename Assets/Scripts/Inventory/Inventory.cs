@@ -37,19 +37,20 @@ public class Inventory : MonoBehaviour
         HandleHotbarSelection();
     }
 
-    public void AddItem(ItemSO itemToAdd)
+    public bool AddItem(ItemSO itemToAdd, ItemPickup source = null)
     {
         foreach (Slot slot in hotbarSlots)
         {
             if (!slot.HasItem())
             {
-                slot.SetItem(itemToAdd);
+                slot.SetItem(itemToAdd, source);
                 slot.UpdateSlot();
-                return;
+                return true;
             }
         }
 
         Debug.Log("Inventory is full!");
+        return false;
     }
 
     private void UpdateHotbarOpacity()
@@ -126,6 +127,24 @@ public class Inventory : MonoBehaviour
 
         UpdateHotbarOpacity();            // remove the highlight
         EquipHandItem();                  // destroys the key in the player's hand
+    }
+
+    // Puts every held item back where it was picked up
+    public void ReturnAllItems()
+    {
+        foreach (Slot slot in hotbarSlots)
+        {
+            if (!slot.HasItem()) continue;
+
+            ItemPickup source = slot.GetSourcePickup();
+            if (source != null) source.ReturnToWorld();
+
+            slot.ClearSlot();
+        }
+
+        equippedItemHotbarIndex = -1;
+        UpdateHotbarOpacity();
+        EquipHandItem();   // destroys the item in the player's hand
     }
 
 }

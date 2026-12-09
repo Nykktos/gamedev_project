@@ -94,4 +94,24 @@ public class DoorInteraction : MonoBehaviour, IInteractable
         if (isOpen) return;
         StartToggle();
     }
+
+    // Called by the enemy. Only closes, never opens.
+    public void CloseDoor()
+    {
+        if (!isOpen) return;
+        StartToggle();
+    }
+
+    // Snaps the door shut. Does not touch locks.
+    public void ResetToClosed()
+    {
+        if (_currentCoroutine != null)
+        {
+            StopCoroutine(_currentCoroutine);
+            _currentCoroutine = null;
+        }
+
+        transform.localRotation = _closedRotation;
+        isOpen = false;
+    }
 }

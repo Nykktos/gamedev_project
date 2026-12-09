@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -57,6 +58,10 @@ public class EnemyController : MonoBehaviour
     [Header("Door Settings")]
     [SerializeField] private float doorCheckDistance = 1.5f;
     [SerializeField] private LayerMask doorLayer;
+    [SerializeField] private float closeDoorDistance = 2.5f;  // how far past the door he is before closing it
+    [SerializeField] private float playerNearDoorRange = 1.5f; // won't close a door the player is standing at
+
+    private readonly List<Collider> _openedDoors = new List<Collider>();
 
     [Header("Audio")]
     [SerializeField] private AudioSource nearSource;       // looping "he's close" sound
@@ -69,6 +74,18 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float audioFadeSpeed = 1.5f;  // volume units per second
     [SerializeField] private float slowestBeatInterval = 1.4f;  // seconds between beats at the edge of nearRange
     [SerializeField] private float fastestBeatInterval = 0.4f;  // seconds between beats when he's right next to you
+
+    [Header("Catch Settings")]
+    [SerializeField] private PlayerController playerController;  // auto-found if empty
+    [SerializeField] private Inventory inventory;                // auto-found if empty
+    [SerializeField] private CanvasGroup fadeCanvas;             // full-screen black image, alpha 0
+    [SerializeField] private float fadeDuration = 0.6f;
+    [SerializeField] private float blackHoldTime = 0.5f;
+    [SerializeField] private LifeSystem lifeSystem;          // auto-found if empty
+    [SerializeField] private float gameOverHoldTime = 2f;    // black screen time before the restart
+
+    private Vector3 _startPosition;
+    private Quaternion _startRotation;
     private float _beatTimer;
 
     private NavMeshAgent _agent;
@@ -82,6 +99,15 @@ public class EnemyController : MonoBehaviour
     {
         _agent = GetComponent<NavMeshAgent>();
         _animator = GetComponent<Animator>();
+        _startPosition = transform.position;
+        _startRotation = transform.rotation;
+
+        if (playerController == null && player != null)
+            playerController = player.GetComponentInParent<PlayerController>();
+        if (inventory == null)
+            inventory = FindAnyObjectByType<Inventory>();
+        if (lifeSystem == null)
+            lifeSystem = FindAnyObjectByType<LifeSystem>();
     }
 
     private void Start()
@@ -116,10 +142,15 @@ public class EnemyController : MonoBehaviour
 
         if (_isChasing)
             ChasePlayer();
-        else if (_isInvestigating)
-            Investigate();
         else
-            Patrol();
+        {
+            CloseDoorsBehindMe();
+
+            if (_isInvestigating)
+                Investigate();
+            else
+                Patrol();
+        }
 
         UpdateAnimations();
         UpdateAudio();
@@ -229,6 +260,7 @@ public class EnemyController : MonoBehaviour
         {
             // Calls "OpenDoor" on whatever door script is attached to the door
             hit.collider.SendMessageUpwards("OpenDoor", SendMessageOptions.DontRequireReceiver);
+            TrackDoor(hit.collider);
         }
     }
 
@@ -300,6 +332,7 @@ public class EnemyController : MonoBehaviour
             if (Vector3.Distance(transform.position, closestPoint) <= doorOpenRange)
             {
                 _lastSeenDoor.SendMessageUpwards("OpenDoor", SendMessageOptions.DontRequireReceiver);
+                TrackDoor(_lastSeenDoor);
                 _lastSeenDoor = null;
                 _lostSightTimer = 0f;
                 _agent.SetDestination(_lastKnownPos);
@@ -348,22 +381,70 @@ public class EnemyController : MonoBehaviour
         _agent.isStopped = true;
         _agent.velocity = Vector3.zero;
 
+        // Freeze the player and make them look at the enemy
+        if (playerController != null) playerController.LockPlayer(transform);
+
         _animator.SetTrigger(AttackTrigger);
 
-        yield return new WaitForSeconds(attackHitDelay);
+        // Let the attack/catch animation play out
+        yield return new WaitForSeconds(attackDuration);
 
-        // Apply damage here if the player is still in range
-        if (Vector3.Distance(transform.position, player.position) <= attackRange + 0.5f)
+        yield return StartCoroutine(Fade(1f));   // to black
+
+        bool gameOver = lifeSystem != null && lifeSystem.LoseLife();
+
+        if (gameOver)
         {
-            Debug.Log("Enemy hit the player!");
-            // player.GetComponent<PlayerHealth>()?.TakeDamage(10);
+            yield return new WaitForSeconds(gameOverHoldTime);
+            lifeSystem.RestartGame();
+            yield break;   // the scene reloads, so nothing after this runs
         }
 
-        yield return new WaitForSeconds(attackDuration - attackHitDelay);
+        ResetAfterCatch();
 
-        _agent.isStopped = false;
-        _isAttacking = false;
+        yield return new WaitForSeconds(blackHoldTime);
+
+        if (playerController != null) playerController.UnlockPlayer();
+        yield return StartCoroutine(Fade(0f));   // back to the game
+    }
+
+    private void ResetAfterCatch()
+    {
+        // Reset the enemy (don't call StopAllCoroutines here, it would kill this routine)
+        _agent.Warp(_startPosition);
+        transform.rotation = _startRotation;
+        _currentPatrolIndex = 0;
+        _isWaiting = false;
+        _isInvestigating = false;
+        _isInvestigateWaiting = false;
+        _animator.ResetTrigger(AttackTrigger);
+        StopChase();   // clears chasing/attacking and resumes patrol
         _nextAttackTime = Time.time + attackCooldown;
+
+        // Reset the player and items
+        if (inventory != null) inventory.ReturnAllItems();
+        if (playerController != null) playerController.Respawn();
+        DoorResetManager.ResetAllDoors();
+        _openedDoors.Clear();
+    }
+
+    private IEnumerator Fade(float target)
+    {
+        if (fadeCanvas == null)
+        {
+            yield return new WaitForSeconds(fadeDuration);
+            yield break;
+        }
+
+        float start = fadeCanvas.alpha;
+        float t = 0f;
+        while (t < fadeDuration)
+        {
+            t += Time.deltaTime;
+            fadeCanvas.alpha = Mathf.Lerp(start, target, t / fadeDuration);
+            yield return null;
+        }
+        fadeCanvas.alpha = target;
     }
 
     private void FacePlayer()
@@ -494,6 +575,35 @@ public class EnemyController : MonoBehaviour
 
             if (!_isChasing && chaseLoopSource.volume <= 0f && chaseLoopSource.isPlaying)
                 chaseLoopSource.Stop();
+        }
+    }
+
+    private void TrackDoor(Collider door)
+    {
+        if (door != null && !_openedDoors.Contains(door))
+            _openedDoors.Add(door);
+    }
+
+    private void CloseDoorsBehindMe()
+    {
+        for (int i = _openedDoors.Count - 1; i >= 0; i--)
+        {
+            Collider door = _openedDoors[i];
+            if (door == null) { _openedDoors.RemoveAt(i); continue; }
+
+            // Still close to the door: he hasn't finished passing through
+            Vector3 enemyClosest = door.bounds.ClosestPoint(transform.position);
+            if (Vector3.Distance(transform.position, enemyClosest) < closeDoorDistance) continue;
+
+            // Don't shut a door on the player
+            if (player != null)
+            {
+                Vector3 playerClosest = door.bounds.ClosestPoint(player.position);
+                if (Vector3.Distance(player.position, playerClosest) < playerNearDoorRange) continue;
+            }
+
+            door.SendMessageUpwards("CloseDoor", SendMessageOptions.DontRequireReceiver);
+            _openedDoors.RemoveAt(i);
         }
     }
 }

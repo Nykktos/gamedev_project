@@ -83,6 +83,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float PantingStopThreshold = 40f;
     private int lastPantingIndex = -1;
 
+    [Header("Catch")]
+    [SerializeField] private Transform respawnPoint;   // optional; leave empty to use the starting position
+    [SerializeField] private float lockLookSpeed = 6f;
+    private bool isLocked;
+    private Transform lockLookTarget;
+    private Vector3 startPosition;
+    private Quaternion startRotation;
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -109,11 +117,19 @@ public class PlayerController : MonoBehaviour
 
         currentMoveSpeed = WalkSpeed;
         Stamina = MaxStamina;
-       }
+        startPosition = transform.position;
+        startRotation = transform.rotation;
+    }
 
     // Update is called once per frame
     void Update()
     {
+        if (isLocked)
+        {
+            HandleLockedState();
+            return;
+        }
+
         Vector2 moveVector = moveInput.ReadValue<Vector2>();
         Vector2 mouseDelta = new Vector2(Mouse.current.delta.x.ReadValue(), Mouse.current.delta.y.ReadValue());
 
@@ -356,5 +372,66 @@ public class PlayerController : MonoBehaviour
             targetCameraHeight,
             Time.deltaTime * CrouchTransitionSpeed
         );
+    }
+
+    public void LockPlayer(Transform lookAt = null)
+    {
+        isLocked = true;
+        lockLookTarget = lookAt;
+        moveDirection = Vector3.zero;
+        footstepTimer = 0f;
+    }
+
+    public void UnlockPlayer()
+    {
+        isLocked = false;
+        lockLookTarget = null;
+    }
+
+    private void HandleLockedState()
+    {
+        // Turn to face the enemy
+        if (lockLookTarget != null)
+        {
+            Vector3 toTarget = (lockLookTarget.position + Vector3.up * 1.5f) - mainCamera.transform.position;
+            Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
+
+            if (flat.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.Slerp(
+                    transform.rotation, Quaternion.LookRotation(flat), Time.deltaTime * lockLookSpeed);
+
+                float pitch = -Mathf.Atan2(toTarget.y, flat.magnitude) * Mathf.Rad2Deg;
+                lookAngle = Mathf.Lerp(lookAngle, Mathf.Clamp(pitch, -LookAngleLimit, LookAngleLimit),
+                    Time.deltaTime * lockLookSpeed);
+                mainCamera.transform.localRotation = Quaternion.Euler(lookAngle, 0, 0);
+            }
+        }
+
+        // No horizontal movement, but still obey gravity
+        moveDirection.x = 0f;
+        moveDirection.z = 0f;
+        moveDirection.y = characterController.isGrounded ? -2f : moveDirection.y - Gravity * Time.deltaTime;
+        characterController.Move(moveDirection * Time.deltaTime);
+    }
+
+    public void Respawn()
+    {
+        Vector3 pos = respawnPoint != null ? respawnPoint.position : startPosition;
+        Quaternion rot = respawnPoint != null ? respawnPoint.rotation : startRotation;
+
+        // CharacterController overrides direct teleports unless disabled first
+        characterController.enabled = false;
+        transform.SetPositionAndRotation(pos, rot);
+        characterController.enabled = true;
+
+        moveDirection = Vector3.zero;
+        lookAngle = 0f;
+        mainCamera.transform.localRotation = Quaternion.identity;
+
+        Stamina = MaxStamina;
+        canSprint = true;
+        hasPantedThisDrain = false;
+        if (pantingSource != null) pantingSource.Stop();
     }
 }

@@ -9,6 +9,14 @@ public class ItemPickup : MonoBehaviour, IInteractable
     public UnityEvent onPickedUp;
 
     private bool isPickedUp = false;
+    private Vector3 _startPosition;
+    private Quaternion _startRotation;
+
+    private void Awake()
+    {
+        _startPosition = transform.position;
+        _startRotation = transform.rotation;
+    }
 
     public string GetInteractionText()
     {
@@ -30,10 +38,22 @@ public class ItemPickup : MonoBehaviour, IInteractable
             return;
         }
 
-        inventory.AddItem(itemData);
+        // AddItem now returns false if the hotbar is full
+        if (!inventory.AddItem(itemData, this))
+        {
+            isPickedUp = false;
+            return;
+        }
 
-        onPickedUp?.Invoke();   // fire before the item is destroyed
+        onPickedUp?.Invoke();
+        gameObject.SetActive(false);   // was Destroy(gameObject)
+    }
 
-        Destroy(gameObject);
+    // Called by Inventory when the player is caught
+    public void ReturnToWorld()
+    {
+        transform.SetPositionAndRotation(_startPosition, _startRotation);
+        isPickedUp = false;
+        gameObject.SetActive(true);
     }
 }

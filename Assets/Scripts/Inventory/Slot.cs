@@ -9,6 +9,8 @@ public class Slot : MonoBehaviour
     private ItemSO heldItem;
     private Image iconImage;
     private TextMeshProUGUI itemNameText;
+    private ItemPickup sourcePickup;
+    
 
     private void Awake()
     {
@@ -21,9 +23,12 @@ public class Slot : MonoBehaviour
         return heldItem;
     }
 
-    public void SetItem(ItemSO item)
+    public ItemPickup GetSourcePickup() { return sourcePickup; }
+
+    public void SetItem(ItemSO item, ItemPickup source = null)
     {
         heldItem = item;
+        sourcePickup = source;
     }
 
     public void UpdateSlot()
@@ -40,10 +45,11 @@ public class Slot : MonoBehaviour
             itemNameText.text = "";
         }
     }
-    
+
     public void ClearSlot()
     {
         heldItem = null;
+        sourcePickup = null;
         UpdateSlot();
     }
 
@@ -51,4 +57,5 @@ public class Slot : MonoBehaviour
     {
         return heldItem != null;
     }
+
 }
