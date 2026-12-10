@@ -21,6 +21,11 @@ public class DoorInteraction : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip unlockClip;
     [SerializeField] private AudioClip lockedClip;      // rattle / "it's locked"
 
+    [Header("Noise")]
+    [SerializeField] private float openNoiseRadius = 15f;
+    [SerializeField] private float closeNoiseRadius = 10f;
+    [SerializeField] private float lockedNoiseRadius = 7f;
+
     private ILock _lock;                        // optional: CodeLock on the same object
     private Quaternion _closedRotation;
     private Quaternion _openRotation;
@@ -49,7 +54,7 @@ public class DoorInteraction : MonoBehaviour, IInteractable
         if (_lock is CodeLock codeLock && !codeLock.IsUnlocked)
         {
             if (keypad != null)
-                keypad.Open(codeLock, () => { PlaySound(unlockClip); StartToggle(); });
+                keypad.Open(codeLock, () => { PlaySound(unlockClip); PlayerStartToggle(); });
             return;
         }
 
@@ -60,10 +65,12 @@ public class DoorInteraction : MonoBehaviour, IInteractable
             {
                 case UnlockResult.NoKey:
                     PlaySound(lockedClip);
+                    MakeNoise(lockedNoiseRadius);
                     MessageUI.Instance.Show("It's locked. I need to find the key.");
                     return;
                 case UnlockResult.WrongKey:
                     PlaySound(lockedClip);
+                    MakeNoise(lockedNoiseRadius);
                     MessageUI.Instance.Show("This isn't the right key.");
                     return;
                 case UnlockResult.Unlocked:
@@ -73,7 +80,7 @@ public class DoorInteraction : MonoBehaviour, IInteractable
             }
         }
 
-        StartToggle();
+        PlayerStartToggle();
     }
 
     private void StartToggle()
@@ -130,5 +137,17 @@ public class DoorInteraction : MonoBehaviour, IInteractable
     {
         if (audioSource != null && clip != null)
             audioSource.PlayOneShot(clip);
+    }
+
+    private void MakeNoise(float radius)
+    {
+        PlayerNoise.EmitNoise(transform.position, radius);
+    }
+
+    // Used only for player actions, so the enemy's own OpenDoor()/CloseDoor() stay silent
+    private void PlayerStartToggle()
+    {
+        MakeNoise(isOpen ? closeNoiseRadius : openNoiseRadius);   // checked before the toggle flips isOpen
+        StartToggle();
     }
 }

@@ -24,6 +24,11 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip unlockClip;
     [SerializeField] private AudioClip lockedClip;      // rattle / "it's locked"
 
+    [Header("Noise")]
+    [SerializeField] private float openNoiseRadius = 15f;
+    [SerializeField] private float closeNoiseRadius = 10f;
+    [SerializeField] private float lockedNoiseRadius = 7f;
+
     private Quaternion leftClosedRotation;
     private Quaternion rightClosedRotation;
 
@@ -59,16 +64,23 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
             switch (lockedDoor.TryUnlock(inventory))
             {
                 case UnlockResult.NoKey:
+                    PlaySound(lockedClip);
+                    MakeNoise(lockedNoiseRadius);
                     MessageUI.Instance.Show("It's locked. I need to find the key.");
                     return;
                 case UnlockResult.WrongKey:
+                    PlaySound(lockedClip);
+                    MakeNoise(lockedNoiseRadius);
                     MessageUI.Instance.Show("This isn't the right key.");
                     return;
                 case UnlockResult.Unlocked:
+                    PlaySound(unlockClip);
                     MessageUI.Instance.Show("It opened!");
-                    break; // fall through and open it
+                    break;
             }
         }
+
+        MakeNoise(isOpen ? closeNoiseRadius : openNoiseRadius);
 
         if (currentCoroutine != null)
         {
@@ -157,5 +169,10 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
     {
         if (audioSource != null && clip != null)
             audioSource.PlayOneShot(clip);
+    }
+
+    private void MakeNoise(float radius)
+    {
+        PlayerNoise.EmitNoise(transform.position, radius);
     }
 }

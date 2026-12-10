@@ -14,6 +14,18 @@ public class DrawerInteraction : MonoBehaviour, IInteractable
     public KeyLocked keyLock;                   // optional: assign for key-locked drawers
     [SerializeField] private CodeInputUI keypad; // optional: KeypadUI or CombinationLockUI
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;   // 3D, Play On Awake off
+    [SerializeField] private AudioClip openClip;
+    [SerializeField] private AudioClip closeClip;
+    [SerializeField] private AudioClip unlockClip;      // optional
+    [SerializeField] private AudioClip lockedClip;      // optional
+
+    [Header("Noise")]
+    [SerializeField] private float openNoiseRadius = 6f;
+    [SerializeField] private float closeNoiseRadius = 4f;
+    [SerializeField] private float lockedNoiseRadius = 3f;
+
     private ILock _lock;                        // optional: CodeLock on the same object
     private Vector3 _closedPosition;
     private Vector3 _openPosition;
@@ -46,7 +58,7 @@ public class DrawerInteraction : MonoBehaviour, IInteractable
         if (_lock is CodeLock codeLock && !codeLock.IsUnlocked)
         {
             if (keypad != null)
-                keypad.Open(codeLock, StartToggle);
+                keypad.Open(codeLock, PlayerStartToggle);
             return;
         }
 
@@ -67,7 +79,7 @@ public class DrawerInteraction : MonoBehaviour, IInteractable
             }
         }
 
-        StartToggle();
+        PlayerStartToggle();
     }
 
     private void StartToggle()
@@ -76,9 +88,17 @@ public class DrawerInteraction : MonoBehaviour, IInteractable
         _currentCoroutine = StartCoroutine(ToggleDrawer());
     }
 
+    // Used only for player actions, so the enemy's own OpenDoor()/CloseDoor() stay silent
+    private void PlayerStartToggle()
+    {
+        MakeNoise(isOpen ? closeNoiseRadius : openNoiseRadius);   // checked before the toggle flips isOpen
+        StartToggle();
+    }
+
     private IEnumerator ToggleDrawer()
     {
         Vector3 targetPosition = isOpen ? _closedPosition : _openPosition;
+        PlaySound(isOpen ? closeClip : openClip);
         isOpen = !isOpen;
 
         while (Vector3.Distance(transform.localPosition, targetPosition) > 0.0005f)
@@ -90,5 +110,16 @@ public class DrawerInteraction : MonoBehaviour, IInteractable
 
         transform.localPosition = targetPosition;
         _currentCoroutine = null;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip);
+    }
+
+    private void MakeNoise(float radius)
+    {
+        PlayerNoise.EmitNoise(transform.position, radius);
     }
 }

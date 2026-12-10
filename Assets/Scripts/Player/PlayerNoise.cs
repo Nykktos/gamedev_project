@@ -9,4 +9,10 @@ public class PlayerNoise : MonoBehaviour
     {
         OnNoiseGenerated?.Invoke(transform.position, noiseRadius);
     }
+
+    // Lets any object emit a noise at a specific position
+    public static void EmitNoise(Vector3 position, float radius)
+    {
+        OnNoiseGenerated?.Invoke(position, radius);
+    }
 }
