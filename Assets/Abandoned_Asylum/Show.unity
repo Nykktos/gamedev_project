@@ -171,6 +171,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &949781
 GameObject:
   m_ObjectHideFlags: 0
@@ -2321,6 +2326,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!65 &217780638
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2361,6 +2371,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!65 &217780640
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3071,6 +3086,11 @@ MonoBehaviour:
   isOpen: 0
   inventory: {fileID: 0}
   lockedDoor: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &255008342
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3084,6 +3104,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 069
+  lockID: 9bcd5d87-2803-4e2b-9b3f-730d70c2a747
+  autosaveOnUnlock: 0
 --- !u!114 &255008343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3116,6 +3138,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 890
+  lockID: f4398ba3-107b-4cd3-a0d3-b3153efb7620
+  autosaveOnUnlock: 0
 --- !u!114 &255830959
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3598,6 +3622,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyLocked
   requiredItemID: office_key
+  lockID: a3f71801-ecf9-4b86-ba59-e0aec10c172d
+  autosaveOnUnlock: 0
 --- !u!114 &269385197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3617,6 +3643,11 @@ MonoBehaviour:
   inventory: {fileID: 215034627}
   keyLock: {fileID: 269385196}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &273120292 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4988733496703695051, guid: 2fe2215df35a4b6499f805f6b2e2728f, type: 3}
@@ -3944,7 +3975,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 13.8, y: -9.2}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &291627673
@@ -4612,6 +4643,7 @@ GameObject:
   - component: {fileID: 316807527}
   - component: {fileID: 316807526}
   - component: {fileID: 316807529}
+  - component: {fileID: 316807530}
   m_Layer: 6
   m_Name: Door
   m_TagString: Untagged
@@ -4732,6 +4764,108 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 316807530}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
+--- !u!82 &316807530
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 316807524}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &317294324
 GameObject:
   m_ObjectHideFlags: 0
@@ -4904,6 +5038,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &339363624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5667,6 +5806,11 @@ MonoBehaviour:
   isOpen: 0
   inventory: {fileID: 0}
   lockedDoor: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!4 &383836070 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8602262056424919180, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
@@ -5897,6 +6041,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyLocked
   requiredItemID: examroom_key
+  lockID: 58abe8f6-583a-4043-a96c-ce3b257fe1e5
+  autosaveOnUnlock: 0
 --- !u!1 &390328254
 GameObject:
   m_ObjectHideFlags: 0
@@ -7222,6 +7368,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 555
+  lockID: 79ba1b78-e671-4b7e-be91-05a19e9e4e30
+  autosaveOnUnlock: 0
 --- !u!114 &447094243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7254,6 +7402,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 420
+  lockID: bd8f73a5-7a4c-485c-9a8c-f83d9726ef94
+  autosaveOnUnlock: 0
 --- !u!114 &447094245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7286,6 +7436,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 123
+  lockID: ff78f5dd-cba5-4270-8617-7edce56fcb09
+  autosaveOnUnlock: 0
 --- !u!114 &447094247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7958,6 +8110,8 @@ MonoBehaviour:
   doorLayer:
     serializedVersion: 2
     m_Bits: 64
+  closeDoorDistance: 2.5
+  playerNearDoorRange: 1.5
   nearSource: {fileID: 473880178}
   stingSource: {fileID: 473880177}
   chaseLoopSource: {fileID: 473880176}
@@ -9058,6 +9212,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1291821140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &519635093 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8610555294501887188, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+  m_PrefabInstance: {fileID: 8606311150561899606}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &522782107
 GameObject:
   m_ObjectHideFlags: 0
@@ -10049,6 +10208,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 204
+  lockID: c27cd835-7ac9-40fd-b265-495b4bf3fbc2
+  autosaveOnUnlock: 1
 --- !u!114 &572123311
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10462,6 +10623,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 542
+  lockID: 9e6ecd85-ed88-4368-b855-eb57b2389cf0
+  autosaveOnUnlock: 0
 --- !u!114 &626872934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10703,6 +10866,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &642766011
 GameObject:
   m_ObjectHideFlags: 0
@@ -10996,6 +11164,54 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 9056987613152291664, guid: bff7ec749ce35f8489c09989bf405e9c, type: 3}
   m_PrefabInstance: {fileID: 4018687935687679456}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &716404303
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 716404304}
+  - component: {fileID: 716404305}
+  m_Layer: 0
+  m_Name: SaveSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &716404304
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 716404303}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 21.16318, y: 4.34237, z: 3.04745}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &716404305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 716404303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b5e7842695f9be449d2479b8a53b030, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveSystem
+  playerController: {fileID: 78821963}
+  inventory: {fileID: 215034627}
+  lifeSystem: {fileID: 1946713229}
+  loadOnStartForTesting: 0
 --- !u!1 &718093374
 GameObject:
   m_ObjectHideFlags: 0
@@ -12478,6 +12694,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 067
+  lockID: 08fb5b68-b04b-4dc6-9fd7-b551385d176c
+  autosaveOnUnlock: 0
 --- !u!114 &849480413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12897,6 +13115,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &864398018
 GameObject:
   m_ObjectHideFlags: 0
@@ -13341,6 +13564,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 1000676774}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &893339796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13354,6 +13582,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 789
+  lockID: a1a66c8d-b0bb-42bf-b5bc-9eb687ce70c9
+  autosaveOnUnlock: 1
 --- !u!4 &893339797 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8610526019034740946, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
@@ -13699,6 +13929,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &935308837
 GameObject:
   m_ObjectHideFlags: 0
@@ -13830,6 +14065,133 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1291821140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &957300384
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 957300385}
+  - component: {fileID: 957300387}
+  - component: {fileID: 957300386}
+  m_Layer: 0
+  m_Name: Spot Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &957300385
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957300384}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.3211786, y: -0, z: -0, w: 0.9470187}
+  m_LocalPosition: {x: 0, y: 0.69, z: -1.764}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 519635093}
+  m_LocalEulerAnglesHint: {x: -37.468, y: 0, z: 0}
+--- !u!114 &957300386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957300384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!108 &957300387
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 957300384}
+  m_Enabled: 1
+  serializedVersion: 13
+  m_Type: 0
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Intensity: 0.44
+  m_Range: 10
+  m_SpotAngle: 179
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShapeRadius: 0.025
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
 --- !u!1 &957869596
 GameObject:
   m_ObjectHideFlags: 0
@@ -14023,6 +14385,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &988273591
 GameObject:
   m_ObjectHideFlags: 0
@@ -14180,6 +14547,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &989828892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14813,6 +15185,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1029400639
 GameObject:
   m_ObjectHideFlags: 0
@@ -15514,6 +15891,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1075590624
 GameObject:
   m_ObjectHideFlags: 0
@@ -15639,6 +16021,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 372
+  lockID: bbbdce38-68c6-4316-b52a-ff7badf4fe89
+  autosaveOnUnlock: 0
 --- !u!114 &1077062576
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16958,6 +17342,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 000
+  lockID: a4653814-db1e-4fc2-8fea-332fb9336001
+  autosaveOnUnlock: 0
 --- !u!114 &1181051263
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17789,6 +18175,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!4 &1245821363 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8610809215473971928, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
@@ -18194,6 +18585,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1290598217
 GameObject:
   m_ObjectHideFlags: 0
@@ -20946,6 +21342,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1406028990
 GameObject:
   m_ObjectHideFlags: 0
@@ -23708,6 +24109,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 125
+  lockID: e3758a6d-a091-4770-b187-fc68907c8a43
+  autosaveOnUnlock: 0
 --- !u!114 &1644353057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24374,6 +24777,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1690235292 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8605051710045927974, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
@@ -24398,6 +24806,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &1690618975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24792,6 +25205,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1720665908
 GameObject:
   m_ObjectHideFlags: 0
@@ -25656,6 +26074,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1767838406
 GameObject:
   m_ObjectHideFlags: 0
@@ -25709,6 +26132,11 @@ MonoBehaviour:
   isOpen: 0
   inventory: {fileID: 0}
   lockedDoor: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &1774370796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26120,6 +26548,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1796842767
 GameObject:
   m_ObjectHideFlags: 0
@@ -26289,6 +26722,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   requiredItemID: bedroom_key
+  lockID: 4215ab61-ce55-4143-a260-ba66c4d90851
+  autosaveOnUnlock: 0
 --- !u!1 &1833220580
 GameObject:
   m_ObjectHideFlags: 0
@@ -27931,6 +28366,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &1963198180
 GameObject:
   m_ObjectHideFlags: 0
@@ -28065,6 +28505,11 @@ MonoBehaviour:
   inventory: {fileID: 215034627}
   keyLock: {fileID: 1963198186}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!114 &1963198186
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28078,6 +28523,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyLocked
   requiredItemID: basement_key
+  lockID: 4c9ea473-b5e9-4082-9e2a-c9676ed5eb9a
+  autosaveOnUnlock: 1
 --- !u!1 &1969820665
 GameObject:
   m_ObjectHideFlags: 0
@@ -28270,6 +28717,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &2000145482
 GameObject:
   m_ObjectHideFlags: 0
@@ -29203,6 +29655,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &2052078082
 GameObject:
   m_ObjectHideFlags: 0
@@ -29665,6 +30122,11 @@ MonoBehaviour:
   inventory: {fileID: 0}
   keyLock: {fileID: 0}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &2097819739
 GameObject:
   m_ObjectHideFlags: 0
@@ -29839,6 +30301,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeLock
   correctCode: 534
+  lockID: ee049ec2-e24e-4c5e-8f60-dc2e92fe1f31
+  autosaveOnUnlock: 0
 --- !u!114 &2104624198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30158,6 +30622,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyLocked
   requiredItemID: gatehouse_key
+  lockID: c690ebc9-fb81-4502-9671-e64fa836b274
+  autosaveOnUnlock: 0
 --- !u!114 &2114169234
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30177,6 +30643,11 @@ MonoBehaviour:
   inventory: {fileID: 215034627}
   keyLock: {fileID: 2114169233}
   keypad: {fileID: 0}
+  audioSource: {fileID: 0}
+  openClip: {fileID: 0}
+  closeClip: {fileID: 0}
+  unlockClip: {fileID: 0}
+  lockedClip: {fileID: 0}
 --- !u!1 &2114795769
 GameObject:
   m_ObjectHideFlags: 0
@@ -33131,6 +33602,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8602225497888095374, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1367782244}
+    - targetCorrespondingSourceObject: {fileID: 8610555294501887188, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 957300385}
     - targetCorrespondingSourceObject: {fileID: 8602100076043117862, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 208753712}
@@ -34196,6 +34670,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 78821957}
   - {fileID: 1946713228}
+  - {fileID: 716404304}
   - {fileID: 1291821140}
   - {fileID: 8606311150561899606}
   - {fileID: 215796558}

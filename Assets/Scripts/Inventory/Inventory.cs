@@ -147,4 +147,34 @@ public class Inventory : MonoBehaviour
         EquipHandItem();   // destroys the item in the player's hand
     }
 
+    // One entry per hotbar slot: the pickup it came from, or "" if empty
+    public List<string> GetHotbarPickupIDs()
+    {
+        var ids = new List<string>();
+        foreach (Slot slot in hotbarSlots)
+        {
+            ItemPickup p = slot.GetSourcePickup();
+            ids.Add(p != null ? p.SaveID : "");
+        }
+        return ids;
+    }
+
+    public void LoadHotbar(List<string> ids, Dictionary<string, ItemPickup> pickups)
+    {
+        for (int i = 0; i < hotbarSlots.Count; i++)
+        {
+            hotbarSlots[i].ClearSlot();
+
+            if (i >= ids.Count || string.IsNullOrEmpty(ids[i])) continue;
+            if (!pickups.TryGetValue(ids[i], out ItemPickup p)) continue;
+
+            p.RestoreAsCollected();
+            hotbarSlots[i].SetItem(p.itemData, p);
+            hotbarSlots[i].UpdateSlot();
+        }
+
+        equippedItemHotbarIndex = -1;
+        UpdateHotbarOpacity();
+        EquipHandItem();
+    }
 }

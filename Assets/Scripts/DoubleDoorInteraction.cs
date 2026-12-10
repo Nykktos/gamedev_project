@@ -17,6 +17,13 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
     public Inventory inventory;
     public KeyLocked lockedDoor;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;   // 3D, Play On Awake off
+    [SerializeField] private AudioClip openClip;
+    [SerializeField] private AudioClip closeClip;       // optional
+    [SerializeField] private AudioClip unlockClip;
+    [SerializeField] private AudioClip lockedClip;      // rattle / "it's locked"
+
     private Quaternion leftClosedRotation;
     private Quaternion rightClosedRotation;
 
@@ -80,7 +87,9 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
         Quaternion rightTarget = isOpen
             ? rightClosedRotation
             : rightOpenRotation;
-        
+
+        PlaySound(isOpen ? closeClip : openClip);
+
         isOpen = !isOpen;
 
         while (
@@ -142,5 +151,11 @@ public class DoubleDoorInteraction : MonoBehaviour, IInteractable
         leftDoor.localRotation = leftClosedRotation;
         rightDoor.localRotation = rightClosedRotation;
         isOpen = false;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip);
     }
 }

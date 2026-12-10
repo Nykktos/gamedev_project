@@ -434,4 +434,15 @@ public class PlayerController : MonoBehaviour
         hasPantedThisDrain = false;
         if (pantingSource != null) pantingSource.Stop();
     }
+
+    public void TeleportTo(Vector3 pos, float yaw)
+    {
+        characterController.enabled = false;
+        transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+        characterController.enabled = true;
+
+        moveDirection = Vector3.zero;
+        lookAngle = 0f;
+        mainCamera.transform.localRotation = Quaternion.identity;
+    }
 }

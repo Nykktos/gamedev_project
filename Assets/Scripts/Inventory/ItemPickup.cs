@@ -8,6 +8,12 @@ public class ItemPickup : MonoBehaviour, IInteractable
     [Header("Events")]
     public UnityEvent onPickedUp;
 
+    [Header("Saving")]
+    [SerializeField] private string saveID;
+    [SerializeField] private bool replayEventOnLoad = true;  // turn off if this pickup's event triggers a jumpscare
+    public string SaveID => saveID;
+    public bool IsPickedUp => isPickedUp;
+
     private bool isPickedUp = false;
     private Vector3 _startPosition;
     private Quaternion _startRotation;
@@ -55,5 +61,19 @@ public class ItemPickup : MonoBehaviour, IInteractable
         transform.SetPositionAndRotation(_startPosition, _startRotation);
         isPickedUp = false;
         gameObject.SetActive(true);
+    }
+
+    private void OnValidate()
+    {
+        if (string.IsNullOrEmpty(saveID))
+            saveID = System.Guid.NewGuid().ToString();
+    }
+
+    // Used when loading a save: the item is already collected or used up
+    public void RestoreAsCollected()
+    {
+        isPickedUp = true;
+        if (replayEventOnLoad) onPickedUp?.Invoke();   // re-hides the morgue body, re-arms the doorway
+        gameObject.SetActive(false);
     }
 }

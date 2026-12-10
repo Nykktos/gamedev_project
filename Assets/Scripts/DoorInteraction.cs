@@ -14,6 +14,13 @@ public class DoorInteraction : MonoBehaviour, IInteractable
     public KeyLocked keyLock;                   // optional: assign for key-locked doors
     [SerializeField] private CodeInputUI keypad; // optional: KeypadUI or CombinationLockUI
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;   // 3D, Play On Awake off
+    [SerializeField] private AudioClip openClip;
+    [SerializeField] private AudioClip closeClip;       // optional
+    [SerializeField] private AudioClip unlockClip;
+    [SerializeField] private AudioClip lockedClip;      // rattle / "it's locked"
+
     private ILock _lock;                        // optional: CodeLock on the same object
     private Quaternion _closedRotation;
     private Quaternion _openRotation;
@@ -42,7 +49,7 @@ public class DoorInteraction : MonoBehaviour, IInteractable
         if (_lock is CodeLock codeLock && !codeLock.IsUnlocked)
         {
             if (keypad != null)
-                keypad.Open(codeLock, StartToggle);
+                keypad.Open(codeLock, () => { PlaySound(unlockClip); StartToggle(); });
             return;
         }
 
@@ -52,14 +59,17 @@ public class DoorInteraction : MonoBehaviour, IInteractable
             switch (keyLock.TryUnlock(inventory))
             {
                 case UnlockResult.NoKey:
+                    PlaySound(lockedClip);
                     MessageUI.Instance.Show("It's locked. I need to find the key.");
                     return;
                 case UnlockResult.WrongKey:
+                    PlaySound(lockedClip);
                     MessageUI.Instance.Show("This isn't the right key.");
                     return;
                 case UnlockResult.Unlocked:
+                    PlaySound(unlockClip);
                     MessageUI.Instance.Show("It opened!");
-                    break; // fall through and open it
+                    break;
             }
         }
 
@@ -75,6 +85,7 @@ public class DoorInteraction : MonoBehaviour, IInteractable
     private IEnumerator ToggleDoor()
     {
         Quaternion targetRotation = isOpen ? _closedRotation : _openRotation;
+        PlaySound(isOpen ? closeClip : openClip);
         isOpen = !isOpen;
 
         while (Quaternion.Angle(transform.localRotation, targetRotation) > 0.01f)
@@ -113,5 +124,11 @@ public class DoorInteraction : MonoBehaviour, IInteractable
 
         transform.localRotation = _closedRotation;
         isOpen = false;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip);
     }
 }

@@ -49,4 +49,10 @@ public class LifeSystem : MonoBehaviour
             }
         }
     }
+
+    public void SetLives(int value)
+    {
+        Lives = Mathf.Clamp(value, 1, maxLives);
+        UpdateUI();
+    }
 }

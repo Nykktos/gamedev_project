@@ -395,9 +395,10 @@ public class EnemyController : MonoBehaviour
 
         if (gameOver)
         {
+            SaveSystem.StartNewRun();   // old save is gone right now
             yield return new WaitForSeconds(gameOverHoldTime);
             lifeSystem.RestartGame();
-            yield break;   // the scene reloads, so nothing after this runs
+            yield break;
         }
 
         ResetAfterCatch();
