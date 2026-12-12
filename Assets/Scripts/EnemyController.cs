@@ -76,13 +76,14 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float fastestBeatInterval = 0.4f;  // seconds between beats when he's right next to you
 
     [Header("Catch Settings")]
+    [SerializeField] private LifeSystem lifeSystem;          // auto-found if empty
+    [SerializeField] private float gameOverHoldTime = 2f;    // black screen time before the restart
+    [SerializeField] private GameOverMenu gameOverMenu;      // auto-found if empty
     [SerializeField] private PlayerController playerController;  // auto-found if empty
     [SerializeField] private Inventory inventory;                // auto-found if empty
     [SerializeField] private CanvasGroup fadeCanvas;             // full-screen black image, alpha 0
     [SerializeField] private float fadeDuration = 0.6f;
     [SerializeField] private float blackHoldTime = 0.5f;
-    [SerializeField] private LifeSystem lifeSystem;          // auto-found if empty
-    [SerializeField] private float gameOverHoldTime = 2f;    // black screen time before the restart
 
     private Vector3 _startPosition;
     private Quaternion _startRotation;
@@ -108,6 +109,10 @@ public class EnemyController : MonoBehaviour
             inventory = FindAnyObjectByType<Inventory>();
         if (lifeSystem == null)
             lifeSystem = FindAnyObjectByType<LifeSystem>();
+        if (lifeSystem == null)
+            lifeSystem = FindAnyObjectByType<LifeSystem>();
+        if (gameOverMenu == null)
+            gameOverMenu = FindAnyObjectByType<GameOverMenu>();
     }
 
     private void Start()
@@ -411,9 +416,16 @@ public class EnemyController : MonoBehaviour
 
         if (gameOver)
         {
-            SaveSystem.StartNewRun();   // old save is gone right now
-            yield return new WaitForSeconds(gameOverHoldTime);
-            lifeSystem.RestartGame();
+            if (gameOverMenu != null)
+            {
+                gameOverMenu.ShowGameOver();
+            }
+            else
+            {
+                SaveSystem.StartNewRun();
+                yield return new WaitForSeconds(gameOverHoldTime);
+                lifeSystem.RestartGame();
+            }
             yield break;
         }
 

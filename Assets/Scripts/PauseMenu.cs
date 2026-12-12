@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
+    [SerializeField] private GameOverMenu gameOverMenu; 
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private PlayerController player;
     [SerializeField] private MonoBehaviour[] disableWhilePaused;   // PlayerController, your interact script
@@ -38,7 +39,7 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        if (skip || (player != null && player.IsLocked)) return;
+        if (skip || (player != null && player.IsLocked) || (gameOverMenu != null && gameOverMenu.IsGameOver)) return;
 
         Pause();
     }

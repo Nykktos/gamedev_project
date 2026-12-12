@@ -942,11 +942,11 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 2337d9af-8d7d-4a2b-8b9d-7a9da40de557
+  cloudProjectId: 921c2dc3-deb8-4c47-8e84-e85a8d8a89c2
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: STIHorror
-  organizationId: mendiola251051mswh5dyn
+  organizationId: mark-morcozo
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
