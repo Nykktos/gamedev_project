@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemID: examroom_key
   itemName: Exam Room Key
-  icon: {fileID: 0}
+  icon: {fileID: -4309232242038293663, guid: 2f993f6c44a27054ea71b900a9828228, type: 3}
   itemPrefab: {fileID: 9056987613152291664, guid: bff7ec749ce35f8489c09989bf405e9c, type: 3}
   handItemPrefab: {fileID: 5709512208867313744, guid: 543bc435ef7990d44b4f1f1161b4847f, type: 3}
