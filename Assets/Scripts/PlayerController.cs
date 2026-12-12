@@ -91,6 +91,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 startPosition;
     private Quaternion startRotation;
 
+    public bool IsLocked => isLocked;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

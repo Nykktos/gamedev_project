@@ -57,11 +57,11 @@ public class SaveSystem : MonoBehaviour
         {
             NewRunPending = false;
             PendingLoad = false;
-            Save();   // the scene was just reloaded, so this captures the clean starting state
+            Save(false);   // clean starting save, no message
         }
     }
 
-    public void Save()
+    public void Save(bool showFeedback = true)
     {
         var data = new SaveData();
         data.lives = lifeSystem != null ? lifeSystem.Lives : 5;
@@ -91,6 +91,8 @@ public class SaveSystem : MonoBehaviour
         data.playerYaw = playerController.transform.eulerAngles.y;
 
         File.WriteAllText(SavePath, JsonUtility.ToJson(data, true));
+        if (showFeedback && SaveIndicatorUI.Instance != null)
+            SaveIndicatorUI.Instance.Show();
         Debug.Log("Game saved: " + SavePath);
     }
 

@@ -10,6 +10,7 @@ public class CombinationLockUI : CodeInputUI
     [SerializeField] private TMP_Text[] digitTexts;   // one per dial, left to right
     [SerializeField] private bool autoCheck = false;  // check as soon as a dial changes
     [SerializeField] private MonoBehaviour[] disableWhileOpen;
+    private float _openedAt;
 
     private int[] _digits;
     private CodeLock _currentLock;
@@ -26,8 +27,14 @@ public class CombinationLockUI : CodeInputUI
 
     void Update()
     {
-        if (IsOpen && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!IsOpen || Keyboard.current == null) return;
+        if (Time.time - _openedAt < 0.2f) return;   // ignore the press that opened it
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame ||
+            Keyboard.current.eKey.wasPressedThisFrame)
+        {
             Close();
+        }
     }
 
     public override void Open(CodeLock codeLock, Action onUnlocked)
@@ -42,6 +49,7 @@ public class CombinationLockUI : CodeInputUI
 
         panel.SetActive(true);
         SetPlayerControl(false);
+        _openedAt = Time.time;
     }
 
     public void Close()
