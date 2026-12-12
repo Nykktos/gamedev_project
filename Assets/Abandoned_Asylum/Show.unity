@@ -16896,7 +16896,7 @@ MonoBehaviour:
   fadeInTime: 3
   noteDelay: 1
   secondLineDuration: 4
-  skipInEditorForTesting: 1
+  skipInEditorForTesting: 0
 --- !u!4 &984958233
 Transform:
   m_ObjectHideFlags: 0
