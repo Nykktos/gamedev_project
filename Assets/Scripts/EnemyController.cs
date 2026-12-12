@@ -168,6 +168,13 @@ public class EnemyController : MonoBehaviour
     {
         if (player == null) return;
 
+        // Alarm: he always hunts the player, no sight needed, no giving up
+        if (AlarmSystem.IsActive)
+        {
+            if (!_isChasing && !_isAttacking) StartChase();
+            return;
+        }
+
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
         if (!_isChasing)
@@ -305,6 +312,15 @@ public class EnemyController : MonoBehaviour
 
     private void UpdateChaseTarget()
     {
+        if (AlarmSystem.IsActive)
+        {
+            _lostSightTimer = 0f;
+            _lastKnownPos = player.position;
+            _lastSeenDoor = null;
+            _agent.SetDestination(player.position);
+            return;
+        }
+
         if (CanSeePlayer(true))
         {
             _lostSightTimer = 0f;

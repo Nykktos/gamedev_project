@@ -1,8 +1,12 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Events;
 
 public class ExitDoor : MonoBehaviour, IInteractable
 {
+    [Header("Events")]
+    public UnityEvent onPlayerOpened;
+
     public bool isLocked = true;
 
     [Tooltip("Scene to load when the player leaves. Leave empty to quit the game instead.")]
@@ -12,6 +16,7 @@ public class ExitDoor : MonoBehaviour, IInteractable
     public void Unlock()
     {
         isLocked = false;
+        if (AlarmSystem.Instance != null) AlarmSystem.Instance.Activate();
     }
 
     public string GetInteractionText()
@@ -30,21 +35,34 @@ public class ExitDoor : MonoBehaviour, IInteractable
         EndGame();
     }
 
+    private bool _used;
+
     private void EndGame()
     {
+        if (_used) return;
+        _used = true;
+
+        // Free the cursor so the newspaper and menu can be used later
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        onPlayerOpened?.Invoke();
+
+        // Fallback if no ending is wired up
+        if (onPlayerOpened.GetPersistentEventCount() == 0)
+            LoadOrQuit();
+    }
+
+    private void LoadOrQuit()
+    {
         if (!string.IsNullOrEmpty(endSceneName))
-        {
-            // Free the cursor so the ending/menu scene can be clicked
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
             SceneManager.LoadScene(endSceneName);
-        }
         else
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-            Application.Quit();
+        Application.Quit();
 #endif
         }
     }

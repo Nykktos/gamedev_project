@@ -40,6 +40,7 @@ public class MainMenu : MonoBehaviour
 
     private void StartNewGame()
     {
+        IntroSequence.ResetIntro();
         SaveSystem.StartNewRun();   // deletes the old save, and the new scene writes a clean one
         SceneManager.LoadScene(gameSceneName);
     }

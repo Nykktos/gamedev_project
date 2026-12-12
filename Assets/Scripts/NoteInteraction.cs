@@ -52,4 +52,10 @@ public class NoteInteractable : MonoBehaviour, IInteractable
         foreach (var script in scriptsToDisable)
             if (script != null) script.enabled = enabled;
     }
+
+    public bool IsOpen => notePanel.activeSelf;
+
+    // For scripted moments like the intro
+    public void Open() { if (!IsOpen) OpenNote(); }
+    public void Close() { if (IsOpen) CloseNote(); }
 }
