@@ -775,15 +775,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 78821956}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -25.867, y: 4.832, z: -27.228}
+  m_LocalRotation: {x: -0, y: -0.35435534, z: -0, w: 0.9351109}
+  m_LocalPosition: {x: -25.63, y: 4.865, z: -27.144}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2038701505}
   - {fileID: 1838665324}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -41.508, z: 0}
 --- !u!143 &78821959
 CharacterController:
   m_ObjectHideFlags: 0
@@ -9685,6 +9685,7 @@ MonoBehaviour:
   fadeCanvas: {fileID: 1711308964}
   fadeDuration: 0.6
   blackHoldTime: 0.5
+  alarmGraceAfterCatch: 3
 --- !u!82 &473880176
 AudioSource:
   m_ObjectHideFlags: 0

@@ -84,6 +84,9 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private CanvasGroup fadeCanvas;             // full-screen black image, alpha 0
     [SerializeField] private float fadeDuration = 0.6f;
     [SerializeField] private float blackHoldTime = 0.5f;
+    private bool _catchInProgress;
+    [SerializeField] private float alarmGraceAfterCatch = 6f;
+    private float _chaseAllowedTime;
 
     private Vector3 _startPosition;
     private Quaternion _startRotation;
@@ -134,6 +137,13 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        if (_catchInProgress)
+        {
+            UpdateAnimations();
+            UpdateAudio();
+            return;
+        }
+
         CheckForPlayer();
         CheckForDoors();
 
@@ -176,7 +186,7 @@ public class EnemyController : MonoBehaviour
         // Alarm: he always hunts the player, no sight needed, no giving up
         if (AlarmSystem.IsActive)
         {
-            if (!_isChasing && !_isAttacking) StartChase();
+            if (!_isChasing && !_isAttacking && Time.time >= _chaseAllowedTime) StartChase();
             return;
         }
 
@@ -399,6 +409,7 @@ public class EnemyController : MonoBehaviour
     private IEnumerator AttackRoutine()
     {
         _isAttacking = true;
+        _catchInProgress = true;
         _agent.isStopped = true;
         _agent.velocity = Vector3.zero;
 
@@ -435,6 +446,8 @@ public class EnemyController : MonoBehaviour
 
         if (playerController != null) playerController.UnlockPlayer();
         yield return StartCoroutine(Fade(0f));   // back to the game
+        _catchInProgress = false;
+        _chaseAllowedTime = Time.time + alarmGraceAfterCatch;
     }
 
     private void ResetAfterCatch()
@@ -488,7 +501,8 @@ public class EnemyController : MonoBehaviour
 
     private void OnNoiseHeard(Vector3 noisePos, float radius)
     {
-        if (_isAttacking) return;
+
+        if (_isAttacking || _catchInProgress) return;
 
         // Walls muffle sound
         Vector3 earPos = transform.position + Vector3.up * eyeHeight;

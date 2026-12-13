@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GatehouseKey
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemID: gatehouse_key
-  itemName: Gaatehouse Key
+  itemName: Gatehouse Key
   icon: {fileID: -11625829707672698, guid: 79803a6634427fd48a041fdf28e67d5b, type: 3}
   itemPrefab: {fileID: 4988733496703695051, guid: 2fe2215df35a4b6499f805f6b2e2728f, type: 3}
   handItemPrefab: {fileID: 1253023342925458091, guid: 911e19665031bfc4db88b982f7456468, type: 3}
