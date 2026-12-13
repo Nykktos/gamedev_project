@@ -39324,15 +39324,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4916541417364007032, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -95.107
+      value: -125.85
       objectReference: {fileID: 0}
     - target: {fileID: 4916541417364007032, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 22.18
+      value: 21.318
       objectReference: {fileID: 0}
     - target: {fileID: 4916541417364007032, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -148.438
+      value: -148.567
       objectReference: {fileID: 0}
     - target: {fileID: 4916541417364007032, guid: bfbf9c5064ac2eb44896ad43f2687bbc, type: 3}
       propertyPath: m_LocalRotation.w
@@ -41219,6 +41219,7 @@ PrefabInstance:
     - {fileID: 8604688670977970506, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
     - {fileID: 8604842677050445880, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
     - {fileID: 8605349783081045614, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
+    - {fileID: 8604691209241018120, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8602020691546351086, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1
@@ -41332,7 +41333,7 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1331590949}
     - targetCorrespondingSourceObject: {fileID: 8602088885643223634, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
-      insertIndex: 68
+      insertIndex: 67
       addedObject: {fileID: 1713264840}
     - targetCorrespondingSourceObject: {fileID: 8602088885643223634, guid: beef3bcde1610f04aa96275436147bb9, type: 3}
       insertIndex: -1

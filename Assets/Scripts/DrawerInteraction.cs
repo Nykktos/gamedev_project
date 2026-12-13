@@ -122,4 +122,17 @@ public class DrawerInteraction : MonoBehaviour, IInteractable
     {
         PlayerNoise.EmitNoise(transform.position, radius);
     }
+
+    // Snaps the drawer shut. Does not touch locks.
+    public void ResetToClosed()
+    {
+        if (_currentCoroutine != null)
+        {
+            StopCoroutine(_currentCoroutine);
+            _currentCoroutine = null;
+        }
+
+        transform.localPosition = _closedPosition;
+        isOpen = false;
+    }
 }

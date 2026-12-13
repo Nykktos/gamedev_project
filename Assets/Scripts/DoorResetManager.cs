@@ -9,5 +9,8 @@ public class DoorResetManager : MonoBehaviour
 
         foreach (var door in FindObjectsByType<DoubleDoorInteraction>(FindObjectsSortMode.None))
             door.ResetToClosed();
+
+        foreach (var drawer in FindObjectsByType<DrawerInteraction>(FindObjectsSortMode.None))
+            drawer.ResetToClosed();
     }
 }

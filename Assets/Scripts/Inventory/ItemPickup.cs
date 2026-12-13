@@ -15,13 +15,13 @@ public class ItemPickup : MonoBehaviour, IInteractable
     public bool IsPickedUp => isPickedUp;
 
     private bool isPickedUp = false;
-    private Vector3 _startPosition;
-    private Quaternion _startRotation;
+    private Vector3 _startLocalPosition;
+    private Quaternion _startLocalRotation;
 
     private void Awake()
     {
-        _startPosition = transform.position;
-        _startRotation = transform.rotation;
+        _startLocalPosition = transform.localPosition;
+        _startLocalRotation = transform.localRotation;
     }
 
     public string GetInteractionText()
@@ -58,7 +58,8 @@ public class ItemPickup : MonoBehaviour, IInteractable
     // Called by Inventory when the player is caught
     public void ReturnToWorld()
     {
-        transform.SetPositionAndRotation(_startPosition, _startRotation);
+        transform.localPosition = _startLocalPosition;
+        transform.localRotation = _startLocalRotation;
         isPickedUp = false;
         gameObject.SetActive(true);
     }
