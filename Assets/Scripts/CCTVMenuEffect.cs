@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Video;
 using TMPro;
 
 public class CCTVMenuEffect : MonoBehaviour
@@ -10,8 +11,8 @@ public class CCTVMenuEffect : MonoBehaviour
     public class CameraFeed
     {
         public string label = "CAM 01 - MAIN HALL";
-        public Transform cameraSpot;        // Drag CamSpot_1, CamSpot_2, or CamSpot_3 here
-        public Transform[] roamWaypoints;   // Waypoints in this camera's area for him to walk between
+        public Transform cameraSpot;
+        public Transform[] roamWaypoints;
     }
 
     [Header("3 CCTV Camera Feeds")]
@@ -24,29 +25,26 @@ public class CCTVMenuEffect : MonoBehaviour
     [SerializeField] private Animator enemyAnimator;
     [SerializeField] private float roamSpeed = 1.4f;
 
-    [Header("Glitch & Flicker Settings")]
-    [SerializeField] private float switchInterval = 4.5f;   // Switches camera & triggers full glitch every 4.5s
-    [SerializeField] private float glitchDuration = 0.4f;
-    [SerializeField] private int rapidFlickers = 6;
-    [SerializeField] private float fovKick = 5f;
-    [SerializeField] private CanvasGroup glitchOverlay;     // Static UI image (Blocks Raycasts OFF)
-    [SerializeField] private RectTransform glitchRect;
+    [Header("VHS & Additional Glitch VFX")]
+    [SerializeField] private RectTransform vhsRect;           // Drag VHSVideoUI here so VHS jitters during glitches
+    [SerializeField] private GameObject glitchVFXObject;      // Drag GlitchVFX here (works for Option A or B)
+    [SerializeField] private VideoPlayer glitchVideoPlayer; // Option A only: drag GlitchVFX's VideoPlayer here (leave empty for Option B)
 
-    [Header("Stray Mid-Roam Flickers (Optional)")]
-    [SerializeField] private bool randomStrayFlickers = true;
-    [SerializeField] private float minStrayDelay = 1.2f;
-    [SerializeField] private float maxStrayDelay = 2.6f;
-
-    [Header("Audio")]
+    [Header("Glitch Audio")]
     [SerializeField] private AudioSource staticSource;
     [SerializeField] private AudioClip[] glitchClips;
+
+    [Header("Timing & Flicker")]
+    [SerializeField] private float switchInterval = 4.5f;
+    [SerializeField] private float glitchDuration = 0.45f;
+    [SerializeField] private int rapidFlickers = 5;
+    [SerializeField] private float fovKick = 4f;
 
     private Renderer[] _enemyRenderers;
     private Light[] _enemyLights;
     private int _currentFeedIndex = 0;
     private int _waypointIndex = 0;
     private float _baseFov;
-    private bool _isGlitching;
 
     private void Awake()
     {
@@ -60,21 +58,15 @@ public class CCTVMenuEffect : MonoBehaviour
             _enemyLights = decoyEnemy.GetComponentsInChildren<Light>(true);
         }
 
-        if (glitchOverlay != null)
-        {
-            glitchOverlay.alpha = 0f;
-            glitchOverlay.blocksRaycasts = false;
-        }
+        if (glitchVFXObject != null) glitchVFXObject.SetActive(false);
+        if (glitchVideoPlayer != null) glitchVideoPlayer.Prepare();
     }
 
     private void Start()
     {
         SetEnemyVisible(false);
         ApplyFeed(0, snapEnemyToStart: true);
-
         StartCoroutine(CCTVCycleRoutine());
-        if (randomStrayFlickers)
-            StartCoroutine(StrayFlickerRoutine());
     }
 
     private void Update()
@@ -102,9 +94,7 @@ public class CCTVMenuEffect : MonoBehaviour
         if (dir.sqrMagnitude > 0.05f)
         {
             decoyEnemy.position = Vector3.MoveTowards(decoyEnemy.position, targetPos, roamSpeed * Time.deltaTime);
-            Quaternion lookRot = Quaternion.LookRotation(dir.normalized);
-            decoyEnemy.rotation = Quaternion.Slerp(decoyEnemy.rotation, lookRot, Time.deltaTime * 5f);
-
+            decoyEnemy.rotation = Quaternion.Slerp(decoyEnemy.rotation, Quaternion.LookRotation(dir.normalized), Time.deltaTime * 5f);
             if (enemyAnimator != null) enemyAnimator.SetBool(IsWalking, true);
         }
         else
@@ -122,30 +112,14 @@ public class CCTVMenuEffect : MonoBehaviour
         }
     }
 
-    // Occasional 1-frame apparition flicker while walking invisibly between camera switches
-    private IEnumerator StrayFlickerRoutine()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(Random.Range(minStrayDelay, maxStrayDelay));
-            if (_isGlitching) continue;
-
-            SetEnemyVisible(true);
-            if (glitchOverlay != null) glitchOverlay.alpha = 0.25f;
-            if (glitchRect != null) glitchRect.anchoredPosition = new Vector2(Random.Range(-15f, 15f), 0f);
-
-            yield return new WaitForSeconds(0.07f);
-
-            SetEnemyVisible(false);
-            if (glitchOverlay != null) glitchOverlay.alpha = 0f;
-            if (glitchRect != null) glitchRect.anchoredPosition = Vector2.zero;
-        }
-    }
-
     private IEnumerator GlitchAndSwitchRoutine()
     {
-        _isGlitching = true;
-
+        if (glitchVFXObject != null) glitchVFXObject.SetActive(true);
+        if (glitchVideoPlayer != null)
+        {
+            glitchVideoPlayer.time = 0;
+            glitchVideoPlayer.Play();
+        }
         if (staticSource != null && glitchClips != null && glitchClips.Length > 0)
             staticSource.PlayOneShot(glitchClips[Random.Range(0, glitchClips.Length)]);
 
@@ -156,31 +130,25 @@ public class CCTVMenuEffect : MonoBehaviour
 
         for (int i = 0; i < rapidFlickers; i++)
         {
-            // Switch camera feed mid-glitch and start enemy walking in the new room
             if (i == rapidFlickers / 2)
                 ApplyFeed(nextFeed, snapEnemyToStart: true);
 
-            // Flicker ON at his current walking position (no random teleporting)
             SetEnemyVisible(true);
-            if (glitchOverlay != null) glitchOverlay.alpha = Random.Range(0.55f, 0.95f);
-            if (glitchRect != null) glitchRect.anchoredPosition = new Vector2(Random.Range(-35f, 35f), Random.Range(-20f, 20f));
+            if (glitchVFXObject != null) glitchVFXObject.SetActive(true);
             if (cctvCamera != null) cctvCamera.fieldOfView = _baseFov + Random.Range(-fovKick, fovKick);
-
+            if (vhsRect != null) vhsRect.anchoredPosition = new Vector2(Random.Range(-15f, 15f), Random.Range(-8f, 8f));
             yield return new WaitForSeconds(stepTime * 0.5f);
 
-            // Flicker OFF while he keeps walking invisibly
             SetEnemyVisible(false);
-            if (glitchOverlay != null) glitchOverlay.alpha = 0.15f;
+            if (glitchVideoPlayer == null && glitchVFXObject != null) glitchVFXObject.SetActive(false);
             yield return new WaitForSeconds(stepTime * 0.5f);
         }
 
-        // Return to clean feed with enemy invisible again
         SetEnemyVisible(false);
-        if (glitchOverlay != null) glitchOverlay.alpha = 0f;
-        if (glitchRect != null) glitchRect.anchoredPosition = Vector2.zero;
+        if (glitchVideoPlayer != null) glitchVideoPlayer.Stop();
+        if (glitchVFXObject != null) glitchVFXObject.SetActive(false);
         if (cctvCamera != null) cctvCamera.fieldOfView = _baseFov;
-
-        _isGlitching = false;
+        if (vhsRect != null) vhsRect.anchoredPosition = Vector2.zero;
     }
 
     private void ApplyFeed(int feedIndex, bool snapEnemyToStart)
@@ -214,14 +182,11 @@ public class CCTVMenuEffect : MonoBehaviour
     private void SetEnemyVisible(bool visible)
     {
         if (_enemyRenderers != null)
-        {
             foreach (var r in _enemyRenderers)
                 if (r != null) r.enabled = visible;
-        }
+
         if (_enemyLights != null)
-        {
             foreach (var l in _enemyLights)
                 if (l != null) l.enabled = visible;
-        }
     }
 }
